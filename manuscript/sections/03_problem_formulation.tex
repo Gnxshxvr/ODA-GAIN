@@ -30,10 +30,10 @@ An imputation model $G$ produces an initial candidate reconstruction:
 \end{equation}
 
 To maintain strict physical fidelity to verified tower observations, the final imputed output matrix $\mathbf{X}_{\text{imp}} \in \mathbb{R}^{T \times V}$ is assembled via \textbf{hard replacement}:
-\begin{equation}
+\begin{equation}\label{eq:hard_replacement}
 \mathbf{X}_{\text{imp}} = \mathbf{M} \odot \mathbf{X} + (\mathbf{1} - \mathbf{M}) \odot \hat{\mathbf{X}}
 \end{equation}
-Equation (5) ensures that verified observations are retained without modification, while only missing cells receive model-generated values.
+Equation~\eqref{eq:hard_replacement} ensures that verified observations are retained without modification, while only missing cells receive model-generated values.
 
 \subsection{Formal Information-Access Constraint}
 To formalize the operational boundary, we define the information set available to an algorithm at time step $t$:

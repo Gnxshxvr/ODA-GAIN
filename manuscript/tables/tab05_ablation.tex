@@ -1,6 +1,6 @@
 \begin{table*}[!t]
 \centering
-\caption{Systematic ablation study across eight architectural arms at 50 epochs vs. 15 epochs (macro-NRMSE mean, Tier-1 pooled, $n=15$). Canonical GAIN (A0) already receives missingness mask $\mathbf{m}$ concatenated with data $\mathbf{z}$ (dim 14); the large step change from A0+$\boldsymbol{\tau}$-WGAN to A1 ($\Delta = -0.2787$ on S1) reflects the transition from a static MLP to the causal recurrent GRU backbone.}
+\caption{Systematic ablation study across eight architectural arms at 50 epochs vs. 15 epochs (macro-NRMSE mean, Tier-1 pooled, $n=15$). Canonical GAIN (A0) already receives missingness mask $\mathbf{m}$ concatenated with data $\mathbf{z}$ (dim 14). Transitioning from a static MLP (A0+$\boldsymbol{\tau}$-WGAN) to the causal recurrent GRU backbone (A1) yields $\Delta = -0.2787$ on S1 and $-0.0286$ to $-0.0511$ on S2--S4, while harmonic context ($\boldsymbol{\tau}$) contributes $-0.0544$ to $-0.0643$ across S1--S4.}
 \label{tab:ablation}
 \footnotesize
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} lllcccccccc}

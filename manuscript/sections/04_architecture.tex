@@ -110,7 +110,7 @@ The generator is optimized under a joint objective combining adversarial fooling
 where $\alpha = 1.0$ balances adversarial realism with observed reconstruction fidelity, and $\varepsilon = 10^{-8}$. Both adversarial terms are therefore mask-weighted means over the full $N$-cell batch, with no per-set renormalisation, matching the benchmark implementation (\texttt{src/models/losses.py}; Section~\ref{sec:provenance}).
 
 \subsection{Hard Replacement and Final Imputation}
-Once $\hat{\mathbf{x}}_t$ is generated, the final output $\mathbf{x}_{\text{imp}, t}$ is assembled via hard replacement (Equation 5). This step ensures that observed physical measurements are passed to downstream users without distortion.
+Once $\hat{\mathbf{x}}_t$ is generated, the final output $\mathbf{x}_{\text{imp}, t}$ is assembled via hard replacement (Equation~\eqref{eq:hard_replacement}). This step ensures that observed physical measurements are passed to downstream users without distortion.
 
 \subsection{Causal Information Constraint}
 Every component of ODA-GAIN strictly adheres to the causal constraint $\mathcal{I}_t^{\text{causal}}$. The GRU recurrence processes sequences exclusively in the forward temporal index $t = 1 \dots T$; no backward recurrent passes or future-attending self-attention masks are permitted. The feature pipelines for $\hat{\mathbf{r}}_t$, $\hat{c}_t$, and $\boldsymbol{\tau}_t$ use only past observations and deterministic calendar indices.
