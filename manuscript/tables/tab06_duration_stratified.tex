@@ -1,0 +1,21 @@
+\begin{table*}[!t]
+\centering
+\caption{Duration-stratified macro-NRMSE for Arms A1 and A4 at 50 epochs ($n=15$ cells per entry: 3 Tier-1 sites $\times$ 5 seeds). Each entry is the mean over the 15 cells of the per-run macro-average NRMSE restricted to missing blocks at least as long as the column threshold; per-variable RMSE is normalised by that variable's training-split standard deviation before averaging (Eq.~\eqref{eq:nrmse}). Generated from \texttt{results/experiments/*.json} by \texttt{experiments/build\_table6\_duration\_latex.py}.}
+\label{tab:duration_stratified}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} lcccccc}
+\toprule
+Scenario & Evaluated Arm & $\ge 6$\,h & $\ge 12$\,h & $\ge 24$\,h & $\ge 72$\,h & $\ge 168$\,h \\
+\midrule
+\textbf{S2} & \textbf{A4} & 0.6545 & 0.6497 & 0.6421 & 0.6165 & 0.5352 \\
+\textbf{S2} & \textbf{A1} & 0.6528 & 0.6485 & 0.6417 & 0.6150 & 0.5292 \\
+\textbf{S3} & \textbf{A4} & 0.6405 & 0.6380 & 0.6362 & 0.6397 & 0.5766 \\
+\textbf{S3} & \textbf{A1} & 0.6412 & 0.6392 & 0.6376 & 0.6423 & 0.5867 \\
+\textbf{S4} & \textbf{A4} & 0.6920 & 0.6899 & 0.6790 & 0.6104 & --- \\
+\textbf{S4} & \textbf{A1} & 0.6918 & 0.6898 & 0.6772 & 0.5974 & --- \\
+\bottomrule
+\end{tabular*}
+\vspace{1mm}
+\raggedright
+\footnotesize{\textit{Note on S1 Exclusion:} In scenario S1 (random missingness), missing gaps are predominantly 0.5-hour isolated singletons. Stratified filters $\ge 6$\,h yield degenerate metrics across all thresholds. S1 is therefore quarantined from duration-stratified aggregation.}
+\end{table*}

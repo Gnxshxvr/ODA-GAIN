@@ -1,0 +1,97 @@
+\section{Experimental Setup}
+
+\subsection{Dataset and Study Sites}
+Evaluations were conducted using continuous multi-year half-hourly observational records from seven AmeriFlux towers \cite{novick2018ameriflux} representing contrasting biomes and climate regimes across North America. To maintain statistical rigor, the experimental design distinguishes three distinct tiers of sites:
+\begin{itemize}
+    \item \textbf{Tier-1 Core Benchmark Towers ($n=3$):} Three towers with long, high-completeness records where all primary ablations, the 16-method comparison matrix (960 evaluation cells per budget; 640 runs at 50 epochs, 480 at 15 epochs; Section~\ref{sec:runs}), and the two-level hierarchical site-clustered bootstrap are conducted: (1) \texttt{CA-LP1} (lodgepole pine stand, British Columbia, Canada; Temperate Continental Montane, Csa); (2) \texttt{US-Me6} (Metolius Young Pine Burn, Oregon, USA; Semi-Arid Continental, Csb); and (3) \texttt{US-UMB} (Deciduous Broadleaf Forest, University of Michigan Biological Station, Michigan, USA; Humid Continental). Together, these yield $N = 252$ physical evaluation test windows ($N_{\text{CA-LP1}} = 122$, $N_{\text{US-Me6}} = 90$, $N_{\text{US-UMB}} = 40$).
+    \item \textbf{Tier-2 Secondary Validation Towers ($n=2$):} Out-of-site geographic and ecological sensitivity validation: (4) \texttt{US-ARM} (Cropland, Oklahoma, USA; Subtropical Continental) and (5) \texttt{US-GLE} (Subalpine Forest, Wyoming, USA; High-Elevation Montane).
+    \item \textbf{Tier-3 Robustness Validation Towers ($n=2$):} Challenging environmental robustness checks: (6) \texttt{US-ICs} (Wet Sedge Tundra, Alaska, USA; Arctic Tundra / Wetland, ET) and (7) \texttt{US-NR1} (Subalpine Forest, Colorado, USA; Cold Montane).
+\end{itemize}
+
+All seven towers are fully incorporated into the research codebase, with verified deterministic evaluation masks in \texttt{MaskVault}, trained model checkpoints, Table~\ref{tab:site_summary} record completeness, Table~\ref{tab:per_site} per-site macro-NRMSE breakdowns, and Table~\ref{tab:loso} 7-fold Leave-One-Site-Out (LOSO) cross-validation. Table~\ref{tab:site_summary} summarizes site metadata, period of record, and continuous common-valid coverage.
+
+\input{tables/tab01_site_summary.tex}
+
+\subsection{Target Variables}
+All evaluations target $V = 7$ primary micrometeorological and soil variables essential for ecosystem surface flux modeling \cite{baldocchi2001fluxnet,reichstein2005separation}:
+1. Air Temperature (\texttt{TA}, $^\circ\text{C}$); 2. Relative Humidity (\texttt{RH}, $\%$); 3. Precipitation (\texttt{P}, mm); 4. Incoming Shortwave Radiation (\texttt{SW\_IN}, $\text{W/m}^2$); 5. Soil Water Content (\texttt{SWC}, $\text{m}^3/\text{m}^3$); 6. Soil Temperature (\texttt{TS}, $^\circ\text{C}$); 7. Wind Speed (\texttt{WS}, m/s).
+
+\subsection{Data Preprocessing and Quality Control}
+Raw half-hourly data were extracted from official AmeriFlux BASE-BADM archives. Automated quality control filtering applied deterministic physical rules: sentinel codes ($\le -1000.0$) were converted to \texttt{NaN}; \texttt{SW\_IN} negative night offsets in $[-50, 0)\,\text{W/m}^2$ were clamped to $0.0\,\text{W/m}^2$, while values $<-50.0\,\text{W/m}^2$ were set to \texttt{NaN}; \texttt{RH} was clamped strictly to $[0, 100]\%$; negative \texttt{WS} values were set to \texttt{NaN}; and \texttt{SWC} percentage values were normalized to volumetric fractions. Continuous common-valid sequences were extracted where all seven target variables simultaneously satisfy physical validity constraints.
+
+\subsection{Chronological Splitting}
+To prevent temporal data leakage, sequences for each tower were partitioned chronologically: 70\% training, 10\% validation, and 20\% testing. No shuffling or random window partitioning was permitted across split boundaries.
+
+\subsection{Leak-Free Normalization}
+Feature standardization was conducted via a \texttt{TrainZScoreScaler}. The per-channel empirical mean ($\mu_j$) and standard deviation ($\sigma_j$) were fitted strictly on observed training split data:
+\begin{equation}
+z_{t,j} = \frac{x_{t,j} - \mu_{j,\text{train}}}{\sigma_{j,\text{train}}}
+\end{equation}
+Validation and test sequences were transformed using the frozen training parameters. All performance metrics were calculated after inverse-transforming imputed values back into original physical units.
+
+\subsection{Windowing Protocol}
+\noindent\textbf{Test Partition:} Evaluated across non-overlapping 7-day windows ($T = 336$ half-hourly steps; stride $= 336$), preventing artificial variance reduction caused by sliding test slices.
+
+\noindent\textbf{Training Partition:} Extracted using a sliding stride of 48 half-hourly steps (24 hours), providing daily temporal augmentation while preserving continuous autocorrelation.
+
+\subsection{Synthetic Missingness Scenarios (S1--S4)}
+Because real unobserved gaps lack physical ground truth, all evaluation masks were synthetically applied over 100\% complete test windows. Table~\ref{tab:scenarios} details the parameterization of scenarios S1--S4.
+
+\input{tables/tab02_scenarios.tex}
+
+\textit{Clarification on S1 Missing Fraction:} While nominal test generation cycles across rates $p \in \{0.05, 0.10, 0.20\}$, the effective pooled masked fraction across all physical evaluation test windows is \textbf{11.6\%} ($0.116$). S1 should not be described as a uniform "20\% MCAR" rate.
+
+\subsection{Deterministic Evaluation Masks (\texttt{MaskVault})}
+To ensure exact experimental parity across all 16 evaluated methods, test masks were deterministically generated and archived in immutable \texttt{.npz} files within \texttt{MaskVault}. Each mask tensor is keyed by a SHA-256 cryptographic digest of site, scenario, seed, and window index, and the loader refuses to regenerate or overwrite a stored mask whose recorded digest does not match the file on disk. Across all 640 learned-model runs at 50 epochs, all 480 learned-model runs at 15 epochs, and every deterministic classical evaluation, \textbf{100\% of competing models were evaluated against bitwise-identical evaluation masks} (140/140 vault tensors verified against the digests recorded in the run artifacts).
+
+\textit{Training/evaluation mask-distribution disclosure.} Training and evaluation masks are produced by different generators and do not share an identical distribution. Training gaps are sampled stochastically (\texttt{src/masking/engine.py}) with random gap lengths, random 24--96-step (S2, S4) or 48--144-step (S3) inter-outage spacings, and potentially multiple outage blocks per window. Evaluation masks are generated by a deterministic cycler (\texttt{src/masking/vault.py}) placing \emph{exactly one} outage block per 336-step test window, cycling through the scenario parameter grid. Every evaluation window exercises its scenario definition once with bitwise-identical, hash-verifiable masks across all methods, while training uses a multi-outage mixture. Duration-stratified results (Table~\ref{tab:duration_stratified}) should be read with this in mind. Unifying both mechanisms would require retraining every learned model and was not performed; consequently the benchmark supports like-for-like comparison among methods but does not claim training/evaluation mask-distribution parity.
+
+\subsection{Baseline Methods by Information Access}\label{sec:baselines}
+We evaluate 16 methods representing classical, statistical, deep recurrent, adversarial, and diffusion paradigms, partitioned into two operational panels by information-access regime. Each method's panel declares what it may read at reconstruction time, so within-panel comparisons are like-for-like, whereas cross-panel comparisons quantify the regime gap analyzed in Section~\ref{sec:results}. All learned baselines (BRITS, GRU-D, GRUI-GAN, SAITS, CSDI, CWGAIN-GP) were re-implemented by the authors in a unified training harness following the cited published architectures, but are not bit-faithful reproductions of the original authors' code; per-method scope disclosures appear below wherever an implementation deliberately deviates:
+
+\subsubsection{Panel A: Strictly Forward-Causal / Streaming (Zero Future Access)}
+\begin{itemize}\setlength\itemsep{1.5pt}\setlength\parskip{0pt}
+    \item \textbf{ODA-GAIN (A4):} Proposed full framework (GRU generator, $z, m, \hat{r}, \hat{c}, \tau$, WGAN-GP).
+    \item \textbf{ODA-GAIN (A1):} Recurrent GAIN baseline without outage conditioning ($z, m, \tau$, WGAN-GP).
+    \item \textbf{GRU-D (Che et al. \cite{che2018grud}):} Recurrent neural network with exponential input and hidden decays.
+    \item \textbf{GRUI-GAN (Luo et al. \cite{luo2018gruigan}):} Time-interval aware recurrent GAN.
+    \item \textbf{CWGAIN-GP (adapted baseline; Wang et al.\ \cite{wang2024cwgain}):} A Wasserstein GAN imputer with gradient penalty following Wang et al.\ \cite{wang2024cwgain}: a unidirectional forward GRU generator and a WGAN-GP critic, with a contextual cue extractor providing sequence-level mean and variance statistics. \textit{Scope disclosure:} author implementation adapted to this seven-variable benchmark. Its contextual cue extractor computes sequence-level mean and variance across the full 7-day window ($T=336$), so CWGAIN-GP conditions on a weak window-global summary statistic despite operating forward-causally. It is retained as an adversarial reference point and evaluated in Panel A on that basis.
+    \item \textbf{LOCF (Classical):} Last-Observation-Carried-Forward persistence.
+    \item \textbf{Climatology (Pointwise-Causal):} Diurnal/monthly lookup computed exclusively from training split.
+    \item \textbf{Median (Static; Zero Future Access):} Per-variable median computed exclusively from the training split. It is a precomputed constant at reconstruction time: it reads no observation---past or future---from the evaluation window.
+\end{itemize}
+
+\subsubsection{Panel B: Retrospective / Bidirectional (Reads Future Context / Whole-Series)}
+\begin{itemize}\setlength\itemsep{1.5pt}\setlength\parskip{0pt}
+    \item \textbf{BRITS (Cao et al. \cite{cao2018brits}):} Bidirectional recurrent network with forward and backward passes.
+    \item \textbf{SAITS (Du et al. \cite{du2023saits}):} Dual-branch self-attention transformer attending bidirectionally.
+    \item \textbf{CSDI (adapted from Tashiro et al. \cite{tashiro2021csdi}):} Simplified CSDI-style diffusion imputer. \textit{Disclosure:} Unlike the original CSDI architecture, the implementation used here is a compact MLP denoising network over the window conditioned on observed values and mask but does \textbf{not} implement CSDI's temporal transformer conditioning or full multi-layer temporal attention, and was evaluated without temporal diffusion conditioning. SAITS and CSDI results are marked inconclusive and should not be interpreted as reproductions of the original methods.
+    \item \textbf{MDS (Reichstein et al. \cite{reichstein2005separation}):} Marginal Distribution Sampling. MDS searches sliding windows of $\pm 7$ days (narrow) to $\pm 14$ days (wide) matching incoming shortwave radiation (\texttt{SW\_IN} $\pm 50.0\,\text{W/m}^2$), air temperature (\texttt{TA} $\pm 2.5^\circ\text{C}$), relative humidity (\texttt{RH} $\pm 5.0\%$), and diurnal hour ($\pm 1.0\,\text{h}$) across 7 fallback tiers (100\% deterministic, 0 seed variance). \textit{Scope disclosure:} MDS-inspired multivariate lookup following Reichstein et al., adapted to impute meteorological driver channels rather than fluxes. \textit{Coverage disclosure:} when no candidate satisfies any tier within $\pm 14$ days, the cell is filled by training-split median. Across 60 frozen evaluations, tier-7 fallback covers 0.76\% of masked cells (3.82\% in S2, 0.69\% in S3, and 0\% in S1/S4); errors are computed over all masked cells, but S2/S3 partly reflect median fallback.
+    \item \textbf{Linear Interpolation:} Piecewise linear interpolation bridging between past and future observations.
+    \item \textbf{Cubic Spline:} Piecewise third-order polynomial interpolation fit across the full 336-step window.
+    \item \textbf{MICE (van Buuren \& Groothuis-Oudshoorn \cite{vanbuuren2011mice}):} Multivariate Imputation by Chained Equations.
+    \item \textbf{kNN-5 (Troyanskaya et al. \cite{troyanskaya2001knn}):} $k$-nearest neighbors imputer ($k=5$) using Euclidean distance.
+\end{itemize}
+
+\subsection{Training Budget Matching}\label{sec:runs}
+All learned models---ODA-GAIN ablations, GRU-D, GRUI-GAN, CWGAIN-GP, BRITS, SAITS, and CSDI---shared the training budget $\text{max\_epochs} = 50$, $\text{patience} = 10$, $\text{batch\_size} = 64$, and $\text{optimizer} = \text{Adam}$. The learning rate was \textbf{not uniform across methods}: the ODA-GAIN ablations, GRUI-GAN, and CWGAIN-GP used $\text{lr} = 10^{-4}$, while GRU-D, BRITS, SAITS, and CSDI used $\text{lr} = 10^{-3}$ (10$\times$ higher), reflecting conventional settings when the benchmark was frozen. Epoch budgets and early-stopping patience \emph{are} recorded per run for the ODA-GAIN arms: all 640 50-epoch manifests carry \texttt{training.max\_epochs} $= 50$ and \texttt{patience} $= 10$, together with selected \texttt{best\_epoch} and \texttt{best\_val\_nrmse} (the 480 15-epoch manifests add full loss histories). Learned-baseline manifests record \texttt{best\_epoch} and \texttt{best\_val\_nrmse} per run, with CWGAIN-GP recording its full hyperparameter block ($\text{lr} = 10^{-4}$); per-run learning rates for remaining baselines are encoded in the archived training code (\texttt{src/training/trainer.py}, \texttt{src/baselines/training.py}). Baseline training ran on available hardware as recorded in manifest \texttt{device\_used}: GRU-D and BRITS on CPU (120 runs); GRUI-GAN, CWGAIN-GP, SAITS, and CSDI on \texttt{cuda:0} (NVIDIA GeForce RTX 3050 6GB Laptop GPU; 240 runs), with no compute advantage in epochs or patience. Checkpoints were selected by minimum validation NRMSE. \textit{Convergence disclosure:} three learned baselines exhibited early-checkpoint convergence anomalies: GRU-D selected best checkpoints at epochs 1--2 in 30 of 60 runs, SAITS at epoch 1 in 46 of 60 runs (plausibly linked to $\text{lr} = 10^{-3}$), and CSDI at epochs $\le 4$ in 35 of 60 runs. SAITS and CSDI results are marked inconclusive, and GRU-D results should be interpreted with corresponding caution (see Section~\ref{sec:results}). A secondary 15-epoch/patience-4 convergence check showed 55\% (265/480) premature stops while validation loss was declining. Consequently, the \textbf{50-epoch budget represents the authoritative primary benchmark}, although heterogeneous learning rates mean learned baselines did not receive matched hyperparameter tuning. For full accounting, the 50-epoch series comprises 640 learned trainings---eight ODA-GAIN ablation arms over three Tier-1 towers ($8 \times 3 \times 4 \times 5 = 480$ runs) plus arms A0-BCE and A4 over four Tier-2/3 towers ($2 \times 4 \times 4 \times 5 = 160$ runs)---while the 15-epoch check replicates the 480 Tier-1 runs. The seven bundled classical methods (LOCF, climatology, median, linear interpolation, cubic spline, MICE, kNN) and MDS require no training and were evaluated deterministically on identical masks.
+
+\subsection{Evaluation Metrics}\label{sec:metrics_note}
+Performance is quantified using Root Mean Squared Error (RMSE), Mean Absolute Error (MAE), Normalized Root Mean Squared Error (NRMSE), and Coefficient of Determination ($R^2$). For variable $j$ over the set $\mathcal{I}_j$ of masked cells with verified ground truth ($N_j = |\mathcal{I}_j|$), and with $\sigma_{j,\text{train}}$ the training-split standard deviation used by the scaler:
+\begin{equation}
+\text{RMSE}_j = \sqrt{\frac{1}{N_j}\sum_{i \in \mathcal{I}_j} \left(\hat{x}_{i,j} - x_{i,j}\right)^2}
+\end{equation}
+\begin{equation}
+\text{NRMSE}_j = \frac{\text{RMSE}_j}{\sigma_{j,\text{train}}}, \qquad
+\text{macro-NRMSE} = \frac{1}{V}\sum_{j=1}^{V} \text{NRMSE}_j
+\label{eq:nrmse}
+\end{equation}
+All comparative conclusions are drawn from macro-NRMSE, which is dimensionless. The companion \emph{macro-average} RMSE and MAE (arithmetic means of the per-variable RMSE and MAE) pool variables with different physical units (\textdegree C, \%, mm, W/m$^2$, m$^3$/m$^3$, m/s) and are reported for completeness only: they have no single-unit physical interpretation and must not be read as physically meaningful RMSE values. In accordance with open scientific reporting, negative $R^2$ values are \textbf{never clamped to zero}.
+
+\subsection{Statistical Analysis Protocol}\label{sec:stats_protocol}
+To prevent pseudo-replication arising from pooling multi-seed runs across test windows, we employ a \textbf{two-level hierarchical site-clustered bootstrap protocol} with $B = 10,000$ resamples: physical test windows are grouped by site clusters ($S = 3$ Tier-1 towers; $N = 252$ physical windows: $N_{\text{CA-LP1}} = 122$, $N_{\text{US-Me6}} = 90$, $N_{\text{US-UMB}} = 40$). Seed variance across seeds 1--5 is averaged for each physical window prior to statistical inference. Multiple-comparison family-wise error rate is controlled at $\alpha = 0.05$ via the step-down \textbf{Holm-Bonferroni correction} \cite{holm1979simple}.
+
+\textit{Definition of the reported statistic in Table~\ref{tab:statistics_clustered}.} For each physical window we compute the pooled residual RMSE over all seven target variables of that window (mixed physical units), average the five per-seed window-error vectors element-wise so that no seed pseudo-replication enters the inference, and form the paired difference $d_w = r_w(\text{comparator}) - r_w(\text{A4})$; positive values mean ODA-GAIN has the lower residual. The reported index divides $d_w$ by the site's mean-over-variables training-split standard deviation (a site-wise scalar rescaling for cross-site comparability). This index is \textbf{not} the per-variable macro-NRMSE of Eq.~\eqref{eq:nrmse} and its magnitude has no macro-NRMSE interpretation; only its sign and its statistical significance are interpretable. The 95\% confidence interval is computed from the percentile bootstrap distribution of the site-standardised index, while the reported bootstrap $p$-value ($p = 2\min\{\Pr(\bar{d}^* \le 0), \Pr(\bar{d}^* \ge 0)\}$) is obtained by applying the identical hierarchical resampling scheme ($B = 10{,}000$, seed 42) to unstandardised mixed-unit residual differences. Both statistics derive deterministically from the same paired window differences and yield identical Holm--Bonferroni significance decisions across all 28 rows. The full procedure is implemented in \texttt{experiments/rebuild\_final\_statistics.py}, which regenerates the authoritative CSV deterministically.
+
+\subsection{Artifact Reproducibility}\label{sec:provenance}
+All reported experiments are supported by archived run manifests, model checkpoints, deterministic evaluation masks, and derived result tables. Evaluation masks are protected by SHA-256 digests through the \texttt{MaskVault} system, enabling deterministic verification of the benchmark inputs and reported results. The accompanying release contains the source code, experiment configurations, checkpoints, masks, and result artifacts required to reproduce and audit the reported experimental analysis.

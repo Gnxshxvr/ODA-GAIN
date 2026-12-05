@@ -1,0 +1,68 @@
+\documentclass[10pt,journal,a4paper]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{url}
+% modern LaTeX has 2-column float fixes integrated
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    pdftitle={ODA-GAIN: Outage-Aware Generative Imputation for Robust Eddy Covariance Time-Series Gap Filling Under Sensor Failures},
+    pdfauthor={ODA-GAIN Research Team}
+}
+
+\title{ODA-GAIN: Outage-Aware Generative Imputation for Robust Eddy Covariance Time-Series Gap Filling Under Sensor Failures}
+
+% Parameterized faculty author metadata
+\newcommand{\FacultyName}{Dr. Ayesha SK}
+\newcommand{\FacultyEmail}{ayesha.sk@vit.ac.in}
+
+\author{Ganeshvar~K~S,
+        Nithin~S,
+        Abishek~Arumugam,
+        and~\FacultyName%
+\thanks{Ganeshvar K S, Nithin S, and Abishek Arumugam are with the School of Computer Science and Engineering, Vellore Institute of Technology, Chennai, India (e-mail: sganeshvar.k2024@vitstudent.ac.in; nithin.s@vitstudent.ac.in; abishek.arumugam@vitstudent.ac.in).}%
+\thanks{\FacultyName{} is with the School of Computer Science and Engineering, Vellore Institute of Technology, Chennai, India (e-mail: \FacultyEmail).}%
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Continuous micrometeorological and surface-flux measurements from eddy covariance (EC) tower networks underpin the quantification of terrestrial carbon, water, and surface energy dynamics, yet sensor malfunctions, adverse weather, power interruptions, and telecommunication dropouts introduce missing observations ranging from isolated half-hourly dropouts to multi-day contiguous outages and simultaneous multi-sensor failures. Although deep imputation architectures report strong reconstruction fidelity, existing benchmarks frequently evaluate gap filling in a retrospective mode in which models condition on observations recorded after the missing interval; in operational streaming environments, automated quality control pipelines, and real-time assimilation systems, future observations do not exist and models must respect a strict forward-causal constraint. We present a leakage-controlled benchmark that segregates 16 classical and learned methods by information-access regime across four structured failure scenarios---random missingness (S1, effective missing fraction 11.6\%), contiguous single-variable outages of 6--168\,h (S2), rotating single-sensor dropouts of 24--168\,h (S3), and simultaneous multi-sensor failures of 6--72\,h (S4)---on multi-year, half-hourly records from seven AmeriFlux towers and seven environmental variables, with every method evaluated against bitwise-identical, hash-verified masks (\texttt{MaskVault}). We further propose \textbf{ODA-GAIN} (Outage-Duration-Aware Generative Adversarial Imputation Network), a strictly forward-causal recurrent GAIN with a WGAN-GP objective, conditioned on elapsed outage duration, co-missingness depth, and harmonic temporal context.
+
+Under identical data, masks, splits, and training budgets, the retrospective BRITS imputer outperformed forward-causal ODA-GAIN (A4) by 0.07 to 0.25 macro-NRMSE in paired contrasts on every scenario (S1 0.2500, S2 0.0712, S3 0.0815, S4 0.1341)---an observed gap between the evaluated information-access regimes rather than an isolated causal effect of future information---while classical methods dominate the regimes matching their inductive biases (linear interpolation 0.1569 and persistence 0.2436 on S1; zero-parameter climatology 0.5885 on S2; retrospective MDS 0.5329 on S4).
+
+Critically, a controlled ablation replicated across independent 50-epoch and 15-epoch budgets delivers a clear negative finding: conditioning the recurrent generator on backward elapsed outage duration ($\hat{\mathbf{r}}_t$) and co-missingness depth ($\hat{c}_t$) produces no statistically detectable or practically meaningful improvement over an unconditioned causal recurrent GAIN (pooled 50-epoch difference $A4 - A1 = +0.00024$ NRMSE, sd 0.0137; A4 winning 30 of 60 paired site-seed cells; sign-test $p > 0.30$); a recurrent GRU backbone ($\Delta = -0.2787$ NRMSE) and diurnal/seasonal harmonic context ($\Delta \approx -0.06$ NRMSE) account for virtually all gains over canonical GAIN. Leave-one-site-out (LOSO) validation further reveals unsuccessful zero-shot cross-site transfer (unclamped raw $R^2 < 0$ at all seven held-out sites; seed-averaged per-site values range from $-0.2660$ to $-14,728.15$), indicating that site-specific calibration is necessary for operational deployment. We release complete dataset splits, bitwise-identical evaluation masks (\texttt{MaskVault}), and hash-manifested result artifacts under a cryptographic freeze as an open benchmark for streaming micrometeorological gap filling (Section~\ref{sec:provenance}).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Eddy covariance, Time-series gap filling, Sensor failures, Generative Adversarial Networks, Forward-causal imputation, Marginal Distribution Sampling, Information access, Negative result.
+\end{IEEEkeywords}
+
+\input{sections/01_introduction.tex}
+\input{sections/02_related_work.tex}
+\input{sections/03_problem_formulation.tex}
+\input{sections/04_architecture.tex}
+\input{sections/05_experimental_setup.tex}
+\input{sections/06_results.tex}
+\input{sections/07_discussion.tex}
+\input{sections/08_limitations.tex}
+\input{sections/09_conclusion.tex}
+
+\bibliographystyle{IEEEtran}
+\nocite{goodfellow2014gan,efron1994introduction}
+\bibliography{references}
+
+\end{document}

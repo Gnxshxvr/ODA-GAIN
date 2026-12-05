@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.pt
+*.pth
+*.zip
+*.log
+.DS_Store
+scratch/
+checkpoints/
+data_cache/processed/

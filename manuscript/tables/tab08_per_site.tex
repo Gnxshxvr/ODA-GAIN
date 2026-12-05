@@ -1,0 +1,19 @@
+\begin{table*}[!t]
+\centering
+\caption{Site-level macro-NRMSE for ODA-GAIN (A4) across all seven AmeriFlux towers (50-epoch budget, 5 seeds per cell). $n$ is the number of non-overlapping 7-day held-out test windows at each tower, verified identical across scenarios; it varies by more than an order of magnitude across the network, so per-site values for the smallest towers carry correspondingly limited statistical power. Table generated from \texttt{results/experiments/*.json} by \texttt{experiments/build\_table8\_per\_site\_latex.py}.}
+\label{tab:per_site}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} llrrcccc}
+\toprule
+Site Identifier & Biome \& Climate Description & Study Tier & $n$ & S1 NRMSE & S2 NRMSE & S3 NRMSE & S4 NRMSE \\
+\midrule
+\texttt{CA-LP1} & Lodgepole Pine, Continental Montane & Tier-1 Core & 122 & 0.4604 & 0.8651 & 0.8009 & 0.7901 \\
+\texttt{US-Me6} & Young Pine Burn, Semi-Arid Cont. & Tier-1 Core & 90 & 0.4177 & 0.5104 & 0.5268 & 0.6280 \\
+\texttt{US-UMB} & Deciduous Broadleaf, Humid Cont. & Tier-1 Core & 40 & 0.4409 & 0.5863 & 0.5856 & 0.6174 \\
+\texttt{US-ARM} & Cropland, Subtropical Cont. & Tier-2 Secondary & 4 & 0.3818 & 0.7555 & 0.6680 & 0.7736 \\
+\texttt{US-GLE} & Subalpine Forest, High-Elev. Montane & Tier-2 Secondary & 102 & 0.4598 & 0.9201 & 0.8761 & 0.9118 \\
+\texttt{US-ICs} & Wet Sedge Tundra, Arctic & Tier-3 Robustness & 5 & 0.4714 & 0.3883 & 0.3975 & 0.4595 \\
+\texttt{US-NR1} & Subalpine Forest, Cold Montane & Tier-3 Robustness & 51 & 0.4456 & 0.5648 & 0.6603 & 0.6909 \\
+\bottomrule
+\end{tabular*}
+\end{table*}

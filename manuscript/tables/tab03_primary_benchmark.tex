@@ -1,0 +1,33 @@
+\begin{table*}[!t]
+\centering
+\caption{Primary benchmark across 16 methods (macro-NRMSE mean $\pm$ standard deviation, 50-epoch budget, $n=15$). Methods are grouped into operational information-access panels and sorted by S1 performance within panel; the static training-split median is placed in Panel~A because it reads no observations---past or future---from the evaluation window. \textbf{Bold marks the lowest macro-NRMSE in each scenario column within each panel} (classical and learned methods compete on equal footing within a panel).}
+\label{tab:primary_benchmark}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} p{2.8cm}llcccc}
+\toprule
+Operational Panel & Method & Method Type & S1 NRMSE & S2 NRMSE & S3 NRMSE & S4 NRMSE \\
+\midrule
+\textbf{PANEL A: STRICTLY FORWARD-CAUSAL} & \textbf{LOCF} & Classical & \textbf{0.2436} $\pm$ 0.0420 & 0.9257 $\pm$ 0.1405 & 0.8690 $\pm$ 0.0989 & 0.7671 $\pm$ 0.1656 \\
+(Zero Future Access) & \textbf{GRU-D} & Learned & 0.2457 $\pm$ 0.0347 & 0.6933 $\pm$ 0.1532 & 0.6649 $\pm$ 0.1074 & 0.6539 $\pm$ 0.0664 \\
+& \textbf{GRUI-GAN} & Learned & 0.3064 $\pm$ 0.0588 & 0.6700 $\pm$ 0.1484 & 0.6452 $\pm$ 0.1106 & 0.6498 $\pm$ 0.0629 \\
+& \textbf{CWGAIN-GP}$^\dagger$ & Learned & 0.4251 $\pm$ 0.0186 & 0.6731 $\pm$ 0.1547 & 0.6511 $\pm$ 0.1111 & 0.6438 $\pm$ 0.0672 \\
+& \textbf{ODA-GAIN (A4)} & Learned & 0.4397 $\pm$ 0.0205 & 0.6540 $\pm$ 0.1588 & 0.6378 $\pm$ 0.1231 & 0.6785 $\pm$ 0.0929 \\
+& \textbf{ODA-GAIN (A1)} & Learned & 0.4399 $\pm$ 0.0229 & 0.6531 $\pm$ 0.1585 & 0.6382 $\pm$ 0.1218 & 0.6777 $\pm$ 0.0892 \\
+& \textbf{Climatology} & Classical & 0.6166 $\pm$ 0.0848 & \textbf{0.5885} $\pm$ 0.1355 & \textbf{0.5876} $\pm$ 0.0983 & \textbf{0.6172} $\pm$ 0.0917 \\
+& \textbf{Median} & Classical & 0.9564 $\pm$ 0.1101 & 0.9831 $\pm$ 0.1376 & 0.9586 $\pm$ 0.0915 & 0.9411 $\pm$ 0.1175 \\
+\midrule
+\textbf{PANEL B: RETROSPECTIVE / LOOKAHEAD} & \textbf{Linear} & Classical & \textbf{0.1569} $\pm$ 0.0267 & 0.8859 $\pm$ 0.1328 & 0.8584 $\pm$ 0.0945 & 0.6583 $\pm$ 0.1343 \\
+(Reads Future Context / Whole-Series) & \textbf{Spline} & Classical & 0.1817 $\pm$ 0.0384 & 23.5008 $\pm$ 5.9097 & 19.2935 $\pm$ 4.9047 & 3.6341 $\pm$ 2.2717 \\
+& \textbf{BRITS} & Learned & 0.1896 $\pm$ 0.0241 & \textbf{0.5827} $\pm$ 0.1429 & \textbf{0.5563} $\pm$ 0.1102 & 0.5444 $\pm$ 0.0605 \\
+& \textbf{MDS} & Statistical & 0.4761 $\pm$ 0.0373 & 0.6507 $\pm$ 0.0457 & 0.5905 $\pm$ 0.0763 & \textbf{0.5329} $\pm$ 0.0526 \\
+& \textbf{MICE} & Classical & 0.5587 $\pm$ 0.1708 & 0.8381 $\pm$ 0.1488 & 0.7900 $\pm$ 0.0908 & 0.5392 $\pm$ 0.0475 \\
+& \textbf{kNN-5} & Classical & 0.5963 $\pm$ 0.0522 & 0.8554 $\pm$ 0.1464 & 0.8046 $\pm$ 0.0953 & 0.5867 $\pm$ 0.0449 \\
+& \textbf{SAITS\*} & Learned & 0.6899 $\pm$ 0.0604 & 0.7965 $\pm$ 0.1583 & 0.7626 $\pm$ 0.1250 & 0.7420 $\pm$ 0.0883 \\
+& \textbf{CSDI\*} & Learned & 0.7855 $\pm$ 0.1204 & 0.8078 $\pm$ 0.1560 & 0.7827 $\pm$ 0.1155 & 0.8211 $\pm$ 0.1052 \\
+\bottomrule
+\end{tabular*}
+\vspace{1mm}
+\raggedright
+\footnotesize{\textit{$^\dagger$CWGAIN-GP uses a forward GRU generator but conditions on a weak window-global summary statistic (mean and variance across $T=336$).} \\
+\textit{\*SAITS selected best checkpoints at epochs 1--6 (under-converged); CSDI was evaluated without temporal diffusion conditioning. Both are marked inconclusive.}}
+\end{table*}

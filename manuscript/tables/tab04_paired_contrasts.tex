@@ -1,0 +1,31 @@
+\begin{table*}[!t]
+\centering
+\caption{Paired contrast metrics between ODA-GAIN (A4) and competing architectures at 50 epochs ($n=15$ paired cells). Positive mean difference indicates A4 has higher error.}
+\label{tab:paired_contrasts}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} llccccccc}
+\toprule
+Comparator & Access Regime & Scen. & Cells & A4 Better & Mean Diff & Med Diff & Std Dev & Sign-Test $p$ \\
+\midrule
+\textbf{BRITS} & Bidirectional (Future) & S1 & 15 & 0 / 15 & +0.2500 & +0.2479 & 0.0254 & $p = 0.0001$ \\
+\textbf{BRITS} & Bidirectional (Future) & S2 & 15 & 1 / 15 & +0.0712 & +0.0833 & 0.0402 & $p = 0.0010$ \\
+\textbf{BRITS} & Bidirectional (Future) & S3 & 15 & 3 / 15 & +0.0815 & +0.0999 & 0.0647 & $p = 0.0352$ \\
+\textbf{BRITS} & Bidirectional (Future) & S4 & 15 & 1 / 15 & +0.1341 & +0.1340 & 0.0640 & $p = 0.0010$ \\
+\midrule
+\textbf{GRU-D} & Forward-Causal & S1 & 15 & 0 / 15 & +0.1940 & +0.1928 & 0.0399 & $p = 0.0001$ \\
+\textbf{GRU-D} & Forward-Causal & S2 & 15 & 13 / 15 & -0.0394 & -0.0401 & 0.0298 & $p = 0.0074$ \\
+\textbf{GRU-D} & Forward-Causal & S3 & 15 & 15 / 15 & -0.0271 & -0.0209 & 0.0231 & $p = 0.0001$ \\
+\textbf{GRU-D} & Forward-Causal & S4 & 15 & 8 / 15 & +0.0245 & -0.0053 & 0.0686 & $p = 1.0000$ \\
+\midrule
+\textbf{GRUI-GAN} & Forward-Causal & S1 & 15 & 0 / 15 & +0.1333 & +0.1510 & 0.0597 & $p = 0.0001$ \\
+\textbf{GRUI-GAN} & Forward-Causal & S2 & 15 & 11 / 15 & -0.0160 & -0.0131 & 0.0238 & $p = 0.1185$ \\
+\textbf{GRUI-GAN} & Forward-Causal & S3 & 15 & 9 / 15 & -0.0074 & -0.0054 & 0.0213 & $p = 0.6072$ \\
+\textbf{GRUI-GAN} & Forward-Causal & S4 & 15 & 5 / 15 & +0.0287 & +0.0081 & 0.0618 & $p = 0.3018$ \\
+\midrule
+\textbf{CWGAIN-GP} & Weak / Cond. Causal$^\dagger$ & S1 & 15 & 2 / 15 & +0.0146 & +0.0106 & 0.0139 & $p = 0.0074$ \\
+\textbf{CWGAIN-GP} & Weak / Cond. Causal$^\dagger$ & S2 & 15 & 12 / 15 & -0.0192 & -0.0251 & 0.0170 & $p = 0.0352$ \\
+\textbf{CWGAIN-GP} & Weak / Cond. Causal$^\dagger$ & S3 & 15 & 13 / 15 & -0.0134 & -0.0152 & 0.0180 & $p = 0.0074$ \\
+\textbf{CWGAIN-GP} & Weak / Cond. Causal$^\dagger$ & S4 & 15 & 3 / 15 & +0.0347 & +0.0285 & 0.0418 & $p = 0.0352$ \\
+\bottomrule
+\end{tabular*}
+\end{table*}

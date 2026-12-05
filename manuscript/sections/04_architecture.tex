@@ -1,0 +1,116 @@
+\section{ODA-GAIN Architecture}
+
+The proposed ODA-GAIN architecture adapts the Generative Adversarial Imputation Network paradigm \cite{yoon2018gain} to multivariate temporal sequences under strict forward causality.
+
+\subsection{Generator Recurrence}
+The generator utilizes a unidirectional Gated Recurrent Unit (GRU; Cho et al. \cite{cho2014learning}) that processes sequences strictly forward in time ($t = 1 \dots T$). At each half-hourly step $t$, the recurrent hidden state $\mathbf{h}_t \in \mathbb{R}^H$ (with $H = 128$) is updated according to:
+\begin{equation}
+\mathbf{h}_t = \operatorname{GRU}(\mathbf{g}_t, \mathbf{h}_{t-1})
+\end{equation}
+where $\mathbf{g}_t$ is the augmented generator input vector.
+
+\subsection{Readout Layer}
+The candidate prediction vector $\hat{\mathbf{x}}_t \in \mathbb{R}^V$ is projected from the recurrent hidden state via a linear readout layer:
+\begin{equation}
+\hat{\mathbf{x}}_t = \mathbf{W}_o \mathbf{h}_t + \mathbf{b}_o
+\end{equation}
+where $\mathbf{W}_o \in \mathbb{R}^{V \times H}$ and $\mathbf{b}_o \in \mathbb{R}^V$. No non-linear activation is applied to the readout; predictions are generated directly in standardized feature space.
+
+\subsection{Missingness Representation}
+The base generator input incorporates the observed values $\mathbf{z}_t = \mathbf{m}_t \odot \mathbf{x}_t \in \mathbb{R}^7$ and the binary observation indicator $\mathbf{m}_t \in \{0, 1\}^7$. Concatenating $\mathbf{m}_t$ directly into the input informs the recurrent cell which coordinates are physical measurements versus zero-filled unobserved coordinates, preventing zero-imputation ambiguity. \textit{Deviation from canonical GAIN:} unlike the original GAIN formulation of Yoon et al.~\cite{yoon2018gain}, which fills missing coordinates with random noise before reconstruction, $\mathbf{z}_t$ here zero-fills unobserved coordinates exactly. This simplification is deliberate: the binary indicator $\mathbf{m}_t$ is concatenated alongside $\mathbf{z}_t$, so the generator can unambiguously distinguish observed zeros from missing coordinates, and the zero-fill removes a source of stochastic input variance during deterministic evaluation.
+
+\subsection{Outage-Duration Representation (\texorpdfstring{$\hat{\mathbf{r}}_t$}{r})}
+In continuous monitoring, missing data points that occur after an extended outage possess higher uncertainty than isolated dropouts. To test whether explicit outage age aids prediction, we define the \textbf{backward elapsed outage duration} vector $\mathbf{r}_t \in \mathbb{R}^V$. For each variable $j \in \{1, \dots, V\}$:
+\begin{equation}
+r_{t,j} = \begin{cases} 0.0, & \text{if } m_{t,j} = 1 \\ \min\left(r_{t-1,j} + \Delta t,\, W_{\text{cap}}\right), & \text{if } m_{t,j} = 0 \end{cases}
+\end{equation}
+where $\Delta t = 0.5$ hours, and $W_{\text{cap}} = 168.0$ hours (7 days). The feature is normalized to the unit interval:
+\begin{equation}
+\hat{r}_{t,j} = \frac{r_{t,j}}{W_{\text{cap}}} \in [0, 1]
+\end{equation}
+
+\textbf{Causal Temporal Formulation:} $\hat{\mathbf{r}}_t$ is computed strictly in the forward chronological direction. It tracks elapsed hours since the \textit{last} valid observation; it has zero knowledge of when the outage will end or the total length of the gap. For left-censored sequences preceding the first valid observation, $r_{0,j}$ is initialized to $W_{\text{cap}}$ ($\hat{r} = 1.0$). Furthermore, to eliminate artificial boundary discontinuities, $\hat{\mathbf{r}}_t$ is computed across the continuous chronological partition prior to window slicing.
+
+\subsection{Co-Missingness Representation (\texorpdfstring{$\hat{c}_t$}{c})}
+Environmental variables at an eddy covariance tower share physical covariance. If air temperature drops out while solar radiation and soil temperature remain observed, cross-variable regression provides strong recovery constraints. Conversely, if all sensors fail simultaneously, cross-variable inference is compromised. To provide the network with an explicit measure of concurrent failure severity, we define the \textbf{co-missingness depth}:
+\begin{equation}
+\hat{c}_t = \frac{1}{V} \sum_{j=1}^V (1 - m_{t,j}) \in [0, 1]
+\end{equation}
+where $\hat{c}_t = 0$ indicates full sensor operational status, and $\hat{c}_t = 1$ indicates total tower blackout.
+
+\subsection{Harmonic Temporal Context (\texorpdfstring{$\boldsymbol{\tau}_t$}{tau})}
+Micrometeorological variables are governed by solar radiative forcing, exhibiting pronounced diurnal and seasonal periodicity. Because an operational model cannot access future boundary observations during prolonged multi-day outages, providing explicit astronomical phase coordinates anchors predictions to expected diurnal cycles. We supply a 4-dimensional deterministic Fourier vector $\boldsymbol{\tau}_t \in [-1, 1]^4$:
+\begin{equation}
+\begin{split}
+\boldsymbol{\tau}_t = \Big[ &\sin\left(\frac{2\pi H_t}{24}\right),\, \cos\left(\frac{2\pi H_t}{24}\right), \\
+&\sin\left(\frac{2\pi D_t}{365.25}\right),\, \cos\left(\frac{2\pi D_t}{365.25}\right) \Big]^\top
+\end{split}
+\end{equation}
+where $H_t \in [0, 24)$ denotes fractional hour of day, and $D_t \in [1, 366]$ denotes day of the year.
+
+The full generator input vector at step $t$ is formed by concatenation:
+\begin{equation}
+\begin{split}
+\mathbf{g}_t = \Big[ &\mathbf{z}_t \,(7\text{D}),\; \mathbf{m}_t \,(7\text{D}),\; \hat{\mathbf{r}}_t \,(7\text{D}), \\
+&\hat{c}_t \,(1\text{D}),\; \boldsymbol{\tau}_t \,(4\text{D}) \Big]^\top \in \mathbb{R}^{26}
+\end{split}
+\end{equation}
+
+\subsection{Mask-Partitioned Critic}
+The critic $D: \mathbb{R}^{14} \to \mathbb{R}^V$ evaluates coordinate-level real versus generated authenticity. At each half-hourly step $t$, the critic processes a 14-dimensional input vector consisting of the imputed state $\mathbf{x}_{\text{imp}, t}$ concatenated with a partial hint vector $\mathbf{h}_t \in \{0, 0.5, 1\}^V$:
+\begin{equation}
+\mathbf{v}_t = \left[ \mathbf{x}_{\text{imp}, t};\, \mathbf{h}_t \right] \in \mathbb{R}^{14}
+\end{equation}
+
+Following canonical GAIN theory \cite{yoon2018gain}, the hint vector $\mathbf{h}_t$ prevents trivial critic collapse. It is sampled independently via a Bernoulli hint schedule with retention probability $p_{\text{hint}} = 0.9$:
+\begin{equation}
+\mathbf{b}_t \sim \text{Bernoulli}(p_{\text{hint}}), \quad \mathbf{h}_t = \mathbf{b}_t \odot \mathbf{m}_t + (1 - \mathbf{b}_t) \odot 0.5
+\end{equation}
+
+The critic architecture is a Multi-Layer Perceptron (MLP) with two hidden layers of dimension $H = 128$ ($14 \to 128 \to 128 \to 7$) and ReLU activations:
+\begin{align}
+\mathbf{h}^{(1)}_t &= \operatorname{ReLU}(\mathbf{W}_1 \mathbf{v}_t + \mathbf{b}_1) \\
+\mathbf{h}^{(2)}_t &= \operatorname{ReLU}(\mathbf{W}_2 \mathbf{h}^{(1)}_t + \mathbf{b}_2) \\
+\mathbf{s}_t = D(\mathbf{v}_t) &= \mathbf{W}_3 \mathbf{h}^{(2)}_t + \mathbf{b}_3 \in \mathbb{R}^V
+\end{align}
+where $\mathbf{W}_1 \in \mathbb{R}^{128 \times 14}$, $\mathbf{W}_2 \in \mathbb{R}^{128 \times 128}$, $\mathbf{W}_3 \in \mathbb{R}^{7 \times 128}$, and $\mathbf{b}_1, \mathbf{b}_2 \in \mathbb{R}^{128}, \mathbf{b}_3 \in \mathbb{R}^7$.
+
+\subsection{WGAN-GP Objective}
+In canonical GAIN, the discriminator outputs probabilities via a sigmoid activation optimized under binary cross-entropy (BCE). However, adversarial training on physical time series under BCE frequently suffers from vanishing gradients and mode collapse. We implement an \textbf{Alternative A component-wise WGAN-GP objective} \cite{arjovsky2017wgan,gulrajani2017wgangp}:
+
+The critic loss is defined as a mask-weighted expectation over \textbf{all} $N = B \cdot T \cdot V$ cells (normalization by the total cell count $N$, not by the per-set sizes $|\mathcal{S}_{\text{fake}}|, |\mathcal{S}_{\text{real}}|$):
+\begin{equation}
+\begin{split}
+\mathcal{L}_D = \frac{1}{N} \sum_{t,j} \big[ &(1 - m_{t,j}) \cdot D(\mathbf{v}_{\text{fake}})_{t,j} \\
+&- m_{t,j} \cdot D(\mathbf{v}_{\text{real}})_{t,j} \big] + \lambda_{\text{GP}} \cdot \mathcal{L}_{\text{GP}}
+\end{split}
+\end{equation}
+where $\mathbf{v}_{\text{fake}} = [\mathbf{x}_{\text{imp}}; \mathbf{h}]$, $\mathbf{v}_{\text{real}} = [\mathbf{x}_{\text{true}}; \mathbf{h}]$, $\mathcal{S}_{\text{fake}} = \{(t,j) \mid m_{t,j} = 0\}$, and $\mathcal{S}_{\text{real}} = \{(t,j) \mid m_{t,j} = 1\}$.
+
+The gradient penalty $\mathcal{L}_{\text{GP}}$ enforces a 1-Lipschitz continuity constraint along straight line interpolations between real and generated states:
+\begin{equation}
+\tilde{\mathbf{v}} = \epsilon \mathbf{v}_{\text{real}} + (1 - \epsilon) \mathbf{v}_{\text{fake}}, \quad \epsilon \sim U(0, 1)
+\end{equation}
+\begin{equation}
+\mathcal{L}_{\text{GP}} = \frac{1}{V} \sum_{j=1}^V \mathbb{E}_{\tilde{\mathbf{v}}}\left[ \left( \left\| \nabla_{\tilde{\mathbf{v}}} D(\tilde{\mathbf{v}})_{:,:,j} \right\|_2 - 1 \right)^2 \right]
+\end{equation}
+with penalty coefficient $\lambda_{\text{GP}} = 10.0$. For each generator update, the critic is updated $n_{\text{critic}} = 5$ steps.
+
+\subsection{Reconstruction Objective}
+The generator is optimized under a joint objective combining adversarial fooling on unobserved cells with mean squared error (MSE) reconstruction on observed cells. As with the critic loss, the adversarial term is a mask-weighted mean over all $N = B \cdot T \cdot V$ cells---the implemented objective is \emph{not} renormalised by the size of the fake set $|\mathcal{S}_{\text{fake}}|$ (verified against \texttt{src/models/losses.py}):
+\begin{equation}
+\mathcal{L}_{\text{adv}} = -\frac{1}{N} \sum_{t,j} (1 - m_{t,j}) \cdot D(\mathbf{v}_{\text{fake}})_{t,j}
+\end{equation}
+\begin{equation}
+\mathcal{L}_{\text{rec}} = \frac{\sum_{t,j} m_{t,j} \left( x_{t,j} - \hat{x}_{t,j} \right)^2}{\sum_{t,j} m_{t,j} + \varepsilon}
+\end{equation}
+\begin{equation}
+\mathcal{L}_G = \mathcal{L}_{adv} + \alpha \mathcal{L}_{rec}
+\end{equation}
+where $\alpha = 1.0$ balances adversarial realism with observed reconstruction fidelity, and $\varepsilon = 10^{-8}$. Both adversarial terms are therefore mask-weighted means over the full $N$-cell batch, with no per-set renormalisation, matching the benchmark implementation (\texttt{src/models/losses.py}; Section~\ref{sec:provenance}).
+
+\subsection{Hard Replacement and Final Imputation}
+Once $\hat{\mathbf{x}}_t$ is generated, the final output $\mathbf{x}_{\text{imp}, t}$ is assembled via hard replacement (Equation 5). This step ensures that observed physical measurements are passed to downstream users without distortion.
+
+\subsection{Causal Information Constraint}
+Every component of ODA-GAIN strictly adheres to the causal constraint $\mathcal{I}_t^{\text{causal}}$. The GRU recurrence processes sequences exclusively in the forward temporal index $t = 1 \dots T$; no backward recurrent passes or future-attending self-attention masks are permitted. The feature pipelines for $\hat{\mathbf{r}}_t$, $\hat{c}_t$, and $\boldsymbol{\tau}_t$ use only past observations and deterministic calendar indices.

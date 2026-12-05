@@ -1,0 +1,56 @@
+\section{Related Work}
+
+\subsection{Eddy Covariance Gap Filling}
+Eddy covariance gap filling has been extensively studied for over two decades. Early comparative studies by Falge et al. \cite{falge2001gap,falge2001energy} evaluated linear interpolation, mean diurnal variation (MDV), and look-up tables (LUT), demonstrating that differing gap-filling strategies introduce non-negligible discrepancies into annual carbon and energy balance totals. Reichstein et al. \cite{reichstein2005separation} generalized lookup approaches through Marginal Distribution Sampling (MDS), which establishes a standardized hierarchy of spatial-temporal lookups conditioned on incoming solar radiation ($R_g$), air temperature ($T_a$), and vapor pressure deficit ($\text{VPD}$). Moffat et al. \cite{moffat2007comparison} conducted a comprehensive intercomparison of 15 gap-filling techniques---including non-linear regression, artificial neural networks (ANN), and semi-parametric models---demonstrating that lookups and neural networks generally perform well across typical gap lengths, but noting that predictive accuracy degrades rapidly as gap duration extends beyond multiple diurnal cycles.
+
+While MDS and classical lookup methods remain widely used reference approaches across FLUXNET and AmeriFlux pipelines \cite{novick2018ameriflux,pastorello2020fluxnet2015}, they possess distinct operational characteristics:
+\begin{itemize}
+    \item They are intrinsically \textbf{retrospective}, querying observation windows spanning $\pm 7$ to $\pm 14$ days centered on the missing step.
+    \item They depend on concurrent meteorological drivers being observed to fill missing flux channels; when meteorological drivers are themselves missing, lookup windows must expand, eventually causing coverage collapse.
+    \item They do not model multivariate covariance among the meteorological driver channels themselves.
+\end{itemize}
+
+Recent studies have explored machine learning models such as gradient boosted trees (XGBoost, LightGBM) and random forests for flux gap filling \cite{irvin2021gapfilling}. However, the vast majority of these studies focus on predicting target fluxes (NEE, LE, H) from complete meteorological drivers, leaving the problem of multivariate gap filling among the micrometeorological driver variables themselves largely unaddressed.
+
+\subsection{Machine Learning for Missing Time Series}
+In the broader machine learning literature, multivariate time series imputation has evolved through several distinct model paradigms. Classical statistical techniques include Multivariate Imputation by Chained Equations (MICE; van Buuren \& Groothuis-Oudshoorn \cite{vanbuuren2011mice}), which specifies univariate conditional models iteratively across features, and non-parametric $k$-nearest neighbors (kNN; Troyanskaya et al. \cite{troyanskaya2001knn}).
+
+Deep learning approaches have substantially expanded modeling capacity. Che et al. \cite{che2018grud} introduced \textbf{GRU-D}, a recurrent neural network architecture designed for multivariate clinical time series with informative missingness. GRU-D incorporates two key mechanisms: an input decay that exponentially attenuates the influence of past observations toward empirical means as elapsed time increases, and a hidden state decay that relaxes latent representations over unobserved intervals. In the generative modeling realm, building on generative adversarial nets \cite{goodfellow2014gan}, Yoon et al. \cite{yoon2018gain} developed the \textbf{Generative Adversarial Imputation Network (GAIN)} for tabular data, formulating imputation as a minimax game where a generator reconstructs missing values conditioned on observed inputs and a mask, while a discriminator attempts to identify which coordinates were observed versus imputed, guided by a partial hint matrix. Luo et al. \cite{luo2018gruigan} extended adversarial imputation to temporal sequences with \textbf{GRUI-GAN} (and E2GAN), embedding decay-informed recurrent units into both generator and discriminator networks.
+
+More recently, bidirectional and attention-based architectures have emerged as dominant benchmarks. Cao et al. \cite{cao2018brits} proposed \textbf{BRITS} (Bidirectional Recurrent Imputation for Time Series), which simultaneously runs forward and backward recurrent loops with feature-based and time-decay estimation, enforcing forward-backward consistency on imputed values. Du et al. \cite{du2023saits} introduced \textbf{SAITS} (Self-Attention-based Imputation for Time Series), replacing recurrence entirely with dual-branch multi-head self-attention blocks that model both temporal and inter-variable dependencies. Tashiro et al. \cite{tashiro2021csdi} developed \textbf{CSDI}, adapting conditional score-based diffusion models to estimate probabilistic imputation distributions conditioned on observed values and masks.
+
+\subsection{Causal and Retrospective Imputation}
+A critical distinction that is frequently overlooked in time-series imputation benchmarks is the \textbf{temporal directionality of information access}. Imputation architectures can be categorized into two fundamentally distinct information-access regimes:
+\begin{enumerate}
+    \item \textbf{Retrospective / Bidirectional Models:} Architectures such as BRITS, SAITS, cubic splines, and whole-series MICE require access to observations that occur \textit{after} the missing interval within the sequence window. By conditioning on future boundary states, these models perform temporal smoothing or interpolation. This formulation is well suited for post-hoc scientific reprocessing of historical archives.
+    \item \textbf{Strictly Forward-Causal Models:} Architectures such as unidirectional recurrent networks (GRU, LSTM), forward autoregressive filters, and Last-Observation-Carried-Forward (LOCF) condition exclusively on historical and concurrent observations ($\le t$). These models perform temporal filtering or prediction. They are strictly deployable in online streaming pipelines, edge sensors, and real-time monitoring systems where future data are physically unavailable.
+\end{enumerate}
+
+When benchmark evaluations pool bidirectional smoothers and forward-causal filters in the same ranking table without segregating information access, bidirectional smoothers naturally achieve lower errors because they exploit boundary constraints from both temporal sides. Recent empirical surveys in biomedical informatics (e.g., Qian et al. \cite{qian2025howdeep}; Poette et al. \cite{poette2026benchmarking}) have emphasized that deep neural models often appear superior on standard benchmarks primarily because of bidirectional access or optimistic random-missingness assumptions, whereas simple classical baselines remain competitive when evaluated under causal or structured constraints.
+
+\subsection{Structured Sensor Failures}
+Standard machine learning benchmarks predominantly evaluate imputation models under the assumption of \textbf{Missing Completely at Random (MCAR)}, where individual cells are masked independently at uniform rates \cite{little2019statistical,du2024tsibench}. However, physical environmental sensors do not fail as independent random half-hourly Bernoulli trials. In operational flux networks, sensor failures manifest as:
+\begin{itemize}
+    \item \textbf{Contiguous Single-Sensor Outages:} Calibration failure, line breaks, or sensor icing cause a single instrument to flatline or output missing codes for hours, days, or weeks while all other tower instruments remain operational.
+    \item \textbf{Diurnal and Seasonal Sensor Dropouts:} Condensation, solar panel depletion, or optical window fogging cause recurring outages tied to specific times of day (e.g., dawn condensation or night-time power depletion).
+    \item \textbf{Simultaneous Multi-Sensor Failures:} Datalogger crashes, lightning surges, main battery exhaustion, or extreme precipitation events knock out multiple collocated sensors concurrently.
+\end{itemize}
+
+Recent benchmarking studies (e.g., Du et al. \cite{du2024tsibench}; Poette et al. \cite{poette2026benchmarking}) have demonstrated that models optimized purely for random MCAR missingness degrade sharply when confronted with structured, multi-step contiguous blocks.
+
+\subsection{Research Gap and Contributions}
+Despite extensive literature across both eddy covariance gap filling and machine learning imputation, several key scientific gaps remain unaddressed:
+\begin{enumerate}
+    \item \textbf{Conflation of Information Access in Flux Benchmarks:} Existing environmental gap-filling studies do not systematically isolate the performance cost of enforcing a strict forward-causal constraint against retrospective access under identical datasets and splits.
+    \item \textbf{Lack of Multivariate Driver Imputation:} While flux gap filling (predicting NEE/LE from met) is heavily researched, multivariate imputation across collocated meteorological drivers (TA, RH, P, SW\_IN, SWC, TS, WS) under realistic structured sensor failure regimes has not been systematically characterized.
+    \item \textbf{Unvalidated Feature Engineering in Temporal GAINs:} Prior proposals have hypothesized that conditioning neural imputers on explicit outage run-length and concurrent co-missingness signals provides inductive benefits. However, whether these auxiliary features provide statistically verifiable improvements over simpler recurrent baselines under controlled training budgets has never been demonstrated.
+\end{enumerate}
+
+To resolve these gaps, this work presents:
+\begin{itemize}
+    \item A formal \textbf{Information Access Taxonomy} categorizing gap-filling algorithms into strictly forward-causal, pointwise-causal, bidirectional, and whole-series retrospective regimes.
+    \item The \textbf{ODA-GAIN} framework, adapting generative adversarial imputation to multivariate micrometeorological sequences with explicit architectural ablations.
+    \item A \textbf{hash-verified, cryptographically frozen benchmark} evaluated on multi-year half-hourly records across seven AmeriFlux sites, 16 baseline methods, four failure scenarios (S1--S4), and bitwise-identical evaluation masks (\texttt{MaskVault}).
+    \item A rigorous \textbf{null-result disclosure} demonstrating that elapsed outage duration and co-missingness depth features produce no statistically detectable improvement in the final ablation, with performance driven primarily by explicit missingness indicators and harmonic solar temporal features.
+    \item An empirical assessment of \textbf{cross-site domain shift} (LOSO) and within-site cross-scenario generalization.
+\end{itemize}

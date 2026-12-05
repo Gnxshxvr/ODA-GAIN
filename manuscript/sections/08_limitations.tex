@@ -1,0 +1,10 @@
+\section{Limitations}
+
+We acknowledge five verified methodological and scope limitations:
+\begin{enumerate}\setlength\itemsep{0pt}\setlength\parsep{0pt}\setlength\parskip{0pt}
+    \item \textbf{Synthetic Evaluation Ground Truth:} Metrics were computed over synthetically masked complete observation windows; natural gaps correlate with severe weather (heavy precipitation, sensor icing), introducing physical dynamics that synthetic masks approximate.
+    \item \textbf{Three-Site Tier-1 Paired Statistical Core:} While seven sites provided out-of-site validation, the full 16-method matrix and hierarchical bootstrap tests were conducted across three Tier-1 sites (\texttt{CA-LP1}, \texttt{US-Me6}, \texttt{US-UMB}); expanding across dozens of global towers remains computationally prohibitive.
+    \item \textbf{Absence of Physical Conservation Constraints:} ODA-GAIN predictions are unconstrained by explicit physical conservation laws; outputs may yield minor physical boundary violations requiring post-hoc clamping.
+    \item \textbf{No Downstream Flux Uncertainty Propagation:} Imputation was evaluated on meteorological drivers; quantifying error propagation into annual Net Ecosystem Exchange (NEE) or Evapotranspiration (ET) remains open work.
+    \item \textbf{Inconclusive Comparison for SAITS and CSDI:} Due to early checkpointing in SAITS and absence of temporal conditioning in CSDI, these baselines could not be conclusively compared and are marked inconclusive.
+\end{enumerate}

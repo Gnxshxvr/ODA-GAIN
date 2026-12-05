@@ -1,0 +1,51 @@
+\section{Problem Formulation}
+
+\subsection{Multivariate Eddy Covariance Time Series}
+Let continuous observations from an eddy covariance tower be recorded at regular discrete sampling intervals $\Delta t = 0.5$\,h (half-hourly). For a sequence of length $T$, the true underlying environmental state is represented as a multivariate matrix:
+\begin{equation}
+\mathbf{X} = [\mathbf{x}_1, \mathbf{x}_2, \dots, \mathbf{x}_T]^\top \in \mathbb{R}^{T \times V}
+\end{equation}
+where $V = 7$ denotes the number of collocated physical variables, and $\mathbf{x}_t = [x_{t,1}, x_{t,2}, \dots, x_{t,V}]^\top \in \mathbb{R}^V$ represents the observation vector at half-hourly step $t$.
+
+\subsection{Observation Mask and Masked Input}
+In the presence of missingness, observations are modulated by a binary observation indicator matrix:
+\begin{equation}
+\mathbf{M} = [\mathbf{m}_1, \mathbf{m}_2, \dots, \mathbf{m}_T]^\top \in \{0, 1\}^{T \times V}
+\end{equation}
+where:
+\begin{equation}
+m_{t,j} = \begin{cases} 1, & \text{if variable } j \text{ is observed at step } t \\ 0, & \text{if variable } j \text{ is missing at step } t \end{cases}
+\end{equation}
+
+The observed input presented to the system is defined by element-wise Hadamard product:
+\begin{equation}
+\mathbf{Z} = \mathbf{M} \odot \mathbf{X} \in \mathbb{R}^{T \times V}
+\end{equation}
+where unobserved coordinates are filled with zeros: $z_{t,j} = x_{t,j}$ if $m_{t,j}=1$, and $z_{t,j} = 0$ if $m_{t,j}=0$.
+
+\subsection{Imputation Objective and Hard Replacement}
+An imputation model $G$ produces an initial candidate reconstruction:
+\begin{equation}
+\hat{\mathbf{X}} = G(\mathbf{Z}, \mathbf{M}, \dots) \in \mathbb{R}^{T \times V}
+\end{equation}
+
+To maintain strict physical fidelity to verified tower observations, the final imputed output matrix $\mathbf{X}_{\text{imp}} \in \mathbb{R}^{T \times V}$ is assembled via \textbf{hard replacement}:
+\begin{equation}
+\mathbf{X}_{\text{imp}} = \mathbf{M} \odot \mathbf{X} + (\mathbf{1} - \mathbf{M}) \odot \hat{\mathbf{X}}
+\end{equation}
+Equation (5) ensures that verified observations are retained without modification, while only missing cells receive model-generated values.
+
+\subsection{Formal Information-Access Constraint}
+To formalize the operational boundary, we define the information set available to an algorithm at time step $t$:
+\begin{itemize}
+    \item \textbf{Strictly Forward-Causal / Streaming Information Set:}
+    \begin{equation}
+    \mathcal{I}_t^{\text{causal}} = \left\{ \mathbf{z}_\tau, \mathbf{m}_\tau, \boldsymbol{\tau}_\tau \right\}_{\tau=1}^t
+    \end{equation}
+    A forward-causal algorithm generates predictions $\hat{\mathbf{x}}_t$ conditioned strictly on $\mathcal{I}_t^{\text{causal}}$. Future observations $\{\mathbf{x}_\tau\}_{\tau > t}$ and future masks $\{\mathbf{m}_\tau\}_{\tau > t}$ are strictly excluded.
+    \item \textbf{Retrospective / Bidirectional Information Set:}
+    \begin{equation}
+    \mathcal{I}_t^{\text{retro}} = \left\{ \mathbf{z}_\tau, \mathbf{m}_\tau, \boldsymbol{\tau}_\tau \right\}_{\tau=1}^T
+    \end{equation}
+    A retrospective algorithm has access to the complete sequence window, including observations occurring after time $t$.
+\end{itemize}

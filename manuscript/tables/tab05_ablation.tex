@@ -1,0 +1,20 @@
+\begin{table*}[!t]
+\centering
+\caption{Systematic ablation study across eight architectural arms at 50 epochs vs. 15 epochs (macro-NRMSE mean, Tier-1 pooled, $n=15$). Canonical GAIN (A0) already receives missingness mask $\mathbf{m}$ concatenated with data $\mathbf{z}$ (dim 14); the large step change from A0+$\boldsymbol{\tau}$-WGAN to A1 ($\Delta = -0.2787$ on S1) reflects the transition from a static MLP to the causal recurrent GRU backbone.}
+\label{tab:ablation}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} lllcccccccc}
+\toprule
+Arm ID & Inputs \& Backbone & Critic & 50ep S1 & 50ep S2 & 50ep S3 & 50ep S4 & 15ep S1 & 15ep S2 & 15ep S3 & 15ep S4 \\
+\midrule
+\textbf{A0-BCE} & $\mathbf{z}+\mathbf{m}$ (MLP, $d=14$) & BCE & 0.7765 & 0.7467 & 0.7292 & 0.7875 & 0.8006 & 0.7852 & 0.7764 & 0.8024 \\
+\textbf{A0-WGAN} & $\mathbf{z}+\mathbf{m}$ (MLP, $d=14$) & WGAN & 0.7794 & 0.7460 & 0.7297 & 0.7859 & 0.8025 & 0.7864 & 0.7775 & 0.8019 \\
+\textbf{A0+$\boldsymbol{\tau}$-BCE} & $\mathbf{z}+\mathbf{m}+\boldsymbol{\tau}$ (MLP, $d=18$) & BCE & 0.7163 & 0.6827 & 0.6738 & 0.7319 & 0.7539 & 0.7362 & 0.7346 & 0.7624 \\
+\textbf{A0+$\boldsymbol{\tau}$-WGAN} & $\mathbf{z}+\mathbf{m}+\boldsymbol{\tau}$ (MLP, $d=18$) & WGAN & 0.7186 & 0.6817 & 0.6753 & 0.7288 & 0.7562 & 0.7372 & 0.7365 & 0.7596 \\
+\textbf{A1} & $\mathbf{z}+\mathbf{m}+\boldsymbol{\tau}$ (GRU, $d=18$) & WGAN & 0.4399 & 0.6531 & 0.6382 & 0.6777 & 0.5354 & 0.7110 & 0.6942 & 0.7094 \\
+\textbf{A2} & $+ \hat{\mathbf{r}}$ (GRU, $d=25$) & WGAN & 0.4377 & 0.6513 & 0.6405 & 0.6799 & 0.5410 & 0.7066 & 0.7012 & 0.7097 \\
+\textbf{A3} & $+ \hat{c}$ (GRU, $d=19$) & WGAN & 0.4382 & 0.6517 & 0.6360 & 0.6837 & 0.5393 & 0.7100 & 0.6959 & 0.7107 \\
+\textbf{A4} & $+ \hat{\mathbf{r}} + \hat{c}$ (GRU, $d=26$) & WGAN & 0.4397 & 0.6540 & 0.6378 & 0.6785 & 0.5429 & 0.7107 & 0.7013 & 0.7118 \\
+\bottomrule
+\end{tabular*}
+\end{table*}

@@ -1,0 +1,729 @@
+{
+  "held_out_site": "US-ICs",
+  "train_sites": [
+    "CA-LP1",
+    "US-Me6",
+    "US-UMB",
+    "US-ARM",
+    "US-GLE",
+    "US-NR1"
+  ],
+  "scenario": "S4",
+  "seed_idx": 4,
+  "train_stats": {
+    "best_epoch": 2,
+    "best_val_nrmse": 0.7288,
+    "history": [
+      {
+        "epoch": 1,
+        "d_loss": 0.9575495685887547,
+        "g_loss": 0.7526226439307221,
+        "val_nrmse": 0.832,
+        "val_mae": 32.5607,
+        "val_rmse": 39.9865,
+        "is_best": true
+      },
+      {
+        "epoch": 2,
+        "d_loss": -5.750445947815886,
+        "g_loss": -0.07459981515344265,
+        "val_nrmse": 0.7288,
+        "val_mae": 25.4767,
+        "val_rmse": 32.5832,
+        "is_best": true
+      },
+      {
+        "epoch": 3,
+        "d_loss": -13.15703395235855,
+        "g_loss": -0.9763111717405573,
+        "val_nrmse": 0.7575,
+        "val_mae": 24.9142,
+        "val_rmse": 32.7349,
+        "is_best": false
+      },
+      {
+        "epoch": 4,
+        "d_loss": -29.55948715209961,
+        "g_loss": -2.549999071433481,
+        "val_nrmse": 0.8111,
+        "val_mae": 28.5061,
+        "val_rmse": 36.3333,
+        "is_best": false
+      },
+      {
+        "epoch": 5,
+        "d_loss": -66.85361026325057,
+        "g_loss": -5.600220612720051,
+        "val_nrmse": 0.8627,
+        "val_mae": 31.8744,
+        "val_rmse": 39.3888,
+        "is_best": false
+      },
+      {
+        "epoch": 6,
+        "d_loss": -131.1913030843819,
+        "g_loss": -10.547057004101509,
+        "val_nrmse": 0.8806,
+        "val_mae": 33.3291,
+        "val_rmse": 40.7248,
+        "is_best": false
+      },
+      {
+        "epoch": 7,
+        "d_loss": -223.81677011135406,
+        "g_loss": -17.83723465742263,
+        "val_nrmse": 0.9056,
+        "val_mae": 36.1737,
+        "val_rmse": 42.2094,
+        "is_best": false
+      },
+      {
+        "epoch": 8,
+        "d_loss": -353.44513873885165,
+        "g_loss": -28.54147683202693,
+        "val_nrmse": 0.958,
+        "val_mae": 37.0442,
+        "val_rmse": 43.0437,
+        "is_best": false
+      },
+      {
+        "epoch": 9,
+        "d_loss": -530.3161536292693,
+        "g_loss": -42.134935446545086,
+        "val_nrmse": 1.1207,
+        "val_mae": 39.8982,
+        "val_rmse": 45.0157,
+        "is_best": false
+      },
+      {
+        "epoch": 10,
+        "d_loss": -756.9587869019635,
+        "g_loss": -60.20435883513594,
+        "val_nrmse": 1.2766,
+        "val_mae": 41.2408,
+        "val_rmse": 46.2146,
+        "is_best": false
+      },
+      {
+        "epoch": 11,
+        "d_loss": -1040.832343339498,
+        "g_loss": -83.94422740429904,
+        "val_nrmse": 1.2626,
+        "val_mae": 42.5804,
+        "val_rmse": 47.3411,
+        "is_best": false
+      },
+      {
+        "epoch": 12,
+        "d_loss": -1389.9028674640488,
+        "g_loss": -113.01868040371785,
+        "val_nrmse": 1.2776,
+        "val_mae": 43.5313,
+        "val_rmse": 48.1699,
+        "is_best": false
+      }
+    ]
+  },
+  "test_results": {
+    "overall": {
+      "TA": {
+        "mae": 2.2027,
+        "rmse": 2.832,
+        "r2": 0.8038,
+        "bias": 0.0705,
+        "nrmse": 0.2482,
+        "n_obs": 60
+      },
+      "RH": {
+        "mae": NaN,
+        "rmse": NaN,
+        "r2": NaN,
+        "bias": NaN,
+        "nrmse": NaN,
+        "n_obs": 0
+      },
+      "P": {
+        "mae": 0.1117,
+        "rmse": 0.1124,
+        "r2": 0.0,
+        "bias": 0.1117,
+        "nrmse": 0.3711,
+        "n_obs": 48
+      },
+      "SW_IN": {
+        "mae": 53.1956,
+        "rmse": 58.8045,
+        "r2": -4.8351,
+        "bias": 53.1956,
+        "nrmse": 0.2194,
+        "n_obs": 24
+      },
+      "SWC": {
+        "mae": 0.5115,
+        "rmse": 0.5213,
+        "r2": -145.1973,
+        "bias": -0.5115,
+        "nrmse": 5.3282,
+        "n_obs": 48
+      },
+      "TS": {
+        "mae": 5.0205,
+        "rmse": 5.3582,
+        "r2": -9.2719,
+        "bias": 5.0205,
+        "nrmse": 0.7168,
+        "n_obs": 84
+      },
+      "WS": {
+        "mae": 2.2853,
+        "rmse": 2.3658,
+        "r2": -16.8501,
+        "bias": 2.2853,
+        "nrmse": 0.8447,
+        "n_obs": 12
+      },
+      "macro_average": {
+        "mae": 10.5545,
+        "rmse": 11.6657,
+        "r2": -29.2251,
+        "bias": 10.0287,
+        "nrmse": 1.2881
+      }
+    },
+    "stratified": {
+      "by_duration": {
+        ">=6h": {
+          "TA": {
+            "mae": 1.6966,
+            "rmse": 2.1477,
+            "r2": 0.7145,
+            "bias": 1.133,
+            "nrmse": 0.1882,
+            "n_obs": 27
+          },
+          "RH": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "P": {
+            "mae": 0.1159,
+            "rmse": 0.1164,
+            "r2": 0.0,
+            "bias": 0.1159,
+            "nrmse": 0.3842,
+            "n_obs": 37
+          },
+          "SW_IN": {
+            "mae": 57.6691,
+            "rmse": 63.9811,
+            "r2": -1743.5699,
+            "bias": 57.6691,
+            "nrmse": 0.2387,
+            "n_obs": 13
+          },
+          "SWC": {
+            "mae": 0.6044,
+            "rmse": 0.6059,
+            "r2": -189.4837,
+            "bias": -0.6044,
+            "nrmse": 6.1931,
+            "n_obs": 15
+          },
+          "TS": {
+            "mae": 5.3931,
+            "rmse": 5.7672,
+            "r2": -10.337,
+            "bias": 5.3931,
+            "nrmse": 0.7716,
+            "n_obs": 51
+          },
+          "WS": {
+            "mae": 1.3205,
+            "rmse": 1.3205,
+            "r2": 0.0,
+            "bias": 1.3205,
+            "nrmse": 0.4715,
+            "n_obs": 1
+          },
+          "macro_average": {
+            "mae": 11.1333,
+            "rmse": 12.3231,
+            "r2": -323.7793,
+            "bias": 10.8379,
+            "nrmse": 1.3746
+          }
+        },
+        ">=12h": {
+          "TA": {
+            "mae": 2.2746,
+            "rmse": 2.3039,
+            "r2": -0.605,
+            "bias": 2.2746,
+            "nrmse": 0.2019,
+            "n_obs": 2
+          },
+          "RH": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "P": {
+            "mae": 0.1224,
+            "rmse": 0.1225,
+            "r2": 0.0,
+            "bias": 0.1224,
+            "nrmse": 0.4043,
+            "n_obs": 25
+          },
+          "SW_IN": {
+            "mae": 109.005,
+            "rmse": 109.005,
+            "r2": 0.0,
+            "bias": 109.005,
+            "nrmse": 0.4066,
+            "n_obs": 1
+          },
+          "SWC": {
+            "mae": 0.6054,
+            "rmse": 0.6054,
+            "r2": 0.0,
+            "bias": -0.6054,
+            "nrmse": 6.1876,
+            "n_obs": 1
+          },
+          "TS": {
+            "mae": 6.9347,
+            "rmse": 7.1264,
+            "r2": -30.2897,
+            "bias": 6.9347,
+            "nrmse": 0.9534,
+            "n_obs": 26
+          },
+          "WS": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "macro_average": {
+            "mae": 23.7884,
+            "rmse": 23.8326,
+            "r2": -6.1789,
+            "bias": 23.5463,
+            "nrmse": 1.6308
+          }
+        },
+        ">=24h": {
+          "TA": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "RH": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "P": {
+            "mae": 0.1088,
+            "rmse": 0.1088,
+            "r2": 0.0,
+            "bias": 0.1088,
+            "nrmse": 0.3591,
+            "n_obs": 1
+          },
+          "SW_IN": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "SWC": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "TS": {
+            "mae": 8.1565,
+            "rmse": 8.1565,
+            "r2": 0.0,
+            "bias": 8.1565,
+            "nrmse": 1.0912,
+            "n_obs": 1
+          },
+          "WS": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "macro_average": {
+            "mae": 4.1326,
+            "rmse": 4.1326,
+            "r2": 0.0,
+            "bias": 4.1326,
+            "nrmse": 0.7251
+          }
+        },
+        ">=72h": {
+          "TA": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "RH": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "P": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "SW_IN": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "SWC": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "TS": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "WS": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "macro_average": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN
+          }
+        },
+        ">=168h": {
+          "TA": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "RH": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "P": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "SW_IN": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "SWC": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "TS": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "WS": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "macro_average": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN
+          }
+        }
+      },
+      "by_depth": {
+        "depth_1": {
+          "TA": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "RH": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "P": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "SW_IN": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "SWC": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "TS": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "WS": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "macro_average": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN
+          }
+        },
+        "depth_2": {
+          "TA": {
+            "mae": 1.3741,
+            "rmse": 1.4438,
+            "r2": -0.3971,
+            "bias": 1.3741,
+            "nrmse": 0.1265,
+            "n_obs": 24
+          },
+          "RH": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "P": {
+            "mae": 0.1117,
+            "rmse": 0.1124,
+            "r2": 0.0,
+            "bias": 0.1117,
+            "nrmse": 0.3711,
+            "n_obs": 48
+          },
+          "SW_IN": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "SWC": {
+            "mae": 0.4578,
+            "rmse": 0.4622,
+            "r2": -12208.1173,
+            "bias": -0.4578,
+            "nrmse": 4.7244,
+            "n_obs": 12
+          },
+          "TS": {
+            "mae": 5.3372,
+            "rmse": 5.6185,
+            "r2": -13.2202,
+            "bias": 5.3372,
+            "nrmse": 0.7517,
+            "n_obs": 72
+          },
+          "WS": {
+            "mae": 2.2853,
+            "rmse": 2.3658,
+            "r2": -16.8501,
+            "bias": 2.2853,
+            "nrmse": 0.8447,
+            "n_obs": 12
+          },
+          "macro_average": {
+            "mae": 1.9132,
+            "rmse": 2.0005,
+            "r2": -2447.7169,
+            "bias": 1.7301,
+            "nrmse": 1.3637
+          }
+        },
+        "depth_3_to_7": {
+          "TA": {
+            "mae": 2.7551,
+            "rmse": 3.4608,
+            "r2": 0.8139,
+            "bias": -0.7986,
+            "nrmse": 0.3033,
+            "n_obs": 36
+          },
+          "RH": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "P": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "SW_IN": {
+            "mae": 53.1956,
+            "rmse": 58.8045,
+            "r2": -4.8351,
+            "bias": 53.1956,
+            "nrmse": 0.2194,
+            "n_obs": 24
+          },
+          "SWC": {
+            "mae": 0.5294,
+            "rmse": 0.5396,
+            "r2": -120.5136,
+            "bias": -0.5294,
+            "nrmse": 5.5148,
+            "n_obs": 36
+          },
+          "TS": {
+            "mae": 3.1206,
+            "rmse": 3.4018,
+            "r2": -12.0925,
+            "bias": 3.1206,
+            "nrmse": 0.4551,
+            "n_obs": 12
+          },
+          "WS": {
+            "mae": NaN,
+            "rmse": NaN,
+            "r2": NaN,
+            "bias": NaN,
+            "nrmse": NaN,
+            "n_obs": 0
+          },
+          "macro_average": {
+            "mae": 14.9002,
+            "rmse": 16.5517,
+            "r2": -34.1568,
+            "bias": 13.747,
+            "nrmse": 1.6232
+          }
+        }
+      }
+    },
+    "n_test_windows": 5,
+    "mask_sha256": "a484740489bcd84c83e4df9dce3ea98c0a0c4708ddd4c3b856a323900efda34c",
+    "window_errors": [
+      1.7045044898986816,
+      3.7543699741363525,
+      2.845458507537842,
+      33.96571731567383,
+      4.489379405975342
+    ]
+  }
+}

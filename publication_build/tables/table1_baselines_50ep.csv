@@ -1,0 +1,17 @@
+method,type,causal,information_access,budget_maxep_patience,S1_NRMSE_mean,S1_NRMSE_sd,S1_n,S2_NRMSE_mean,S2_NRMSE_sd,S2_n,S3_NRMSE_mean,S3_NRMSE_sd,S3_n,S4_NRMSE_mean,S4_NRMSE_sd,S4_n
+linear,classical,False,retrospective_interpolation,n/a,0.1569,0.0267,15,0.8859,0.1328,15,0.8584,0.0945,15,0.6583,0.1343,15
+BRITS,learned,False,bidirectional_future_access,50/10,0.1896,0.0241,15,0.5827,0.1429,15,0.5563,0.1102,15,0.5444,0.0605,15
+locf,classical,True,forward_causal,n/a,0.2436,0.042,15,0.9257,0.1405,15,0.869,0.0989,15,0.7671,0.1656,15
+GRU-D,learned,True,forward_causal,50/10,0.2457,0.0347,15,0.6933,0.1532,15,0.6649,0.1074,15,0.6539,0.0664,15
+GRUI-GAN,learned,True,forward_causal,50/10,0.3064,0.0588,15,0.67,0.1484,15,0.6452,0.1106,15,0.6498,0.0629,15
+CWGAIN-GP,learned,True,forward_causal,50/10,0.4251,0.0186,15,0.6731,0.1547,15,0.6511,0.1111,15,0.6438,0.0672,15
+ODA-GAIN (A4),learned,True,strictly_forward_causal,50/10,0.4397,0.0205,15,0.654,0.1588,15,0.6378,0.1231,15,0.6785,0.0929,15
+ODA-GAIN (A1),learned,True,strictly_forward_causal,50/10,0.4399,0.0229,15,0.6531,0.1585,15,0.6382,0.1218,15,0.6777,0.0892,15
+MDS,statistical,False,whole_series_retrospective,n/a,0.4761,0.0373,15,0.6507,0.0457,15,0.5905,0.0763,15,0.5329,0.0526,15
+mice,classical,False,retrospective_multivariate,n/a,0.5587,0.1708,15,0.8381,0.1488,15,0.79,0.0908,15,0.5392,0.0475,15
+knn_5,classical,False,retrospective_multivariate,n/a,0.5963,0.0522,15,0.8554,0.1464,15,0.8046,0.0953,15,0.5867,0.0449,15
+climatology,classical,True,pointwise_causal,n/a,0.6166,0.0848,15,0.5885,0.1355,15,0.5876,0.0983,15,0.6172,0.0917,15
+SAITS,learned,False,bidirectional_future_access,50/10,0.6899,0.0604,15,0.7965,0.1583,15,0.7626,0.125,15,0.742,0.0883,15
+CSDI,learned,False,bidirectional_future_access,50/10,0.7855,0.1204,15,0.8078,0.156,15,0.7827,0.1155,15,0.8211,0.1052,15
+median,classical,True,static_zero_future,n/a,0.9564,0.1101,15,0.9831,0.1376,15,0.9586,0.0915,15,0.9411,0.1175,15
+spline,classical,False,retrospective_interpolation,n/a,0.1817,0.0384,15,23.5008,5.9097,15,19.2935,4.9047,15,3.6341,2.2717,15

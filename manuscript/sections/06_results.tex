@@ -1,0 +1,101 @@
+\section{Results}\label{sec:results}
+
+We organize the results around the research questions posed in the Introduction: the difficulty of structured sensor outages (RQ1), the performance gap between information-access regimes (RQ2), the contribution of individual ODA-GAIN components (RQ3), cross-scenario transfer (RQ4), and cross-site transfer (RQ5).
+
+\subsection{RQ1: How Difficult Are Structured Sensor Outages?}
+Table~\ref{tab:primary_benchmark} reports the primary benchmark across all 16 evaluated methods under the authoritative 50-epoch budget on the Tier-1 towers ($n=15$ paired cells: 3 sites $\times$ 5 seeds), and Figure~\ref{fig:figure1} visualizes eight representative methods.
+
+\input{tables/tab03_primary_benchmark.tex}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/FIGURE_1.pdf}
+\caption{Overall primary benchmark comparison across eight representative methods on Scenarios S1--S4, grouped by information-access regime (strictly causal vs.\ retrospective).}
+\label{fig:figure1}
+\end{figure*}
+
+Two structural patterns emerge. First, errors rise sharply from random missingness (S1) to any of the structured outage scenarios (S2--S4) for every learned method: the best causal learned model per scenario moves from 0.25--0.44 macro-NRMSE on S1 to 0.64--0.65 on S2--S4, because a multi-day outage removes the local continuity that short-gap extrapolation exploits. Second, no single method class dominates across scenarios; instead, methods excel where their inductive bias matches the missingness structure---persistence and interpolation under isolated dropouts, recurrent/harmonic models under block outages, and multivariate lookup under simultaneous failures (we return to this pattern in Section~\ref{sec:classical}). Table~\ref{tab:duration_stratified} stratifies the two recurrent arms by outage duration and shows that errors fall toward the longest outage bins ($\ge 168$\,h), where the diurnal cycle itself constrains the reconstruction; the decline is monotonic in S2 and in S4, while S3 shows a small non-monotonic uptick in both arms at the $\ge 72$\,h bin before falling again at $\ge 168$\,h. Note also the quarantine of S1 from this stratification, as its 0.5-hour singleton gaps yield degenerate duration statistics.
+
+\input{tables/tab06_duration_stratified.tex}
+
+\subsection{RQ2: What Is the Performance Gap Between Causal and Retrospective Regimes?}
+Table~\ref{tab:paired_contrasts} presents paired contrast statistics between ODA-GAIN (A4) and competing architectures across all 15 paired site-seed cells at 50 epochs, and Figure~\ref{fig:figure3} extends the regime comparison to all evaluated methods in two panels.
+
+\input{tables/tab04_paired_contrasts.tex}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/FIGURE_3.pdf}
+\caption{Full benchmark across nine methods on S1--S4, split by information-access regime (Panel A: strictly causal; Panel B: retrospective).}
+\label{fig:figure3}
+\end{figure*}
+
+The headline observation is the gap between the regimes: retrospective BRITS outperforms forward-causal ODA-GAIN (A4) on every scenario, with mean paired differences of 0.07 to 0.25 macro-NRMSE (S1: $+0.2500$, S2: $+0.0712$, S3: $+0.0815$, S4: $+0.1341$; per-scenario sign-test $p \le 0.0352$; Table~\ref{tab:paired_contrasts}). This is an \emph{observed performance gap between the evaluated information-access regimes}, not an isolated causal effect of future information: regime and architecture co-vary in this comparison (BRITS is a bidirectional RNN, ODA-GAIN a unidirectional GAIN), and the design does not hold architecture fixed across regimes. Within the forward-causal learned class, the recurrent GAIN arms achieve the lowest errors under structured single-sensor outages (S2: A1 0.6531, A4 0.6540; S3: A4 0.6378, A1 0.6382), and the sign pattern of the CWGAIN-GP contrasts (Table~\ref{tab:paired_contrasts}) is consistent with its weak window-global context extractor (Section~\ref{sec:baselines}).
+
+\subsection{RQ2b: Hierarchical Bootstrap, Holm Correction, and Effect Sizes}
+To complement the sign tests of Table~\ref{tab:paired_contrasts} with uncertainty quantification, Table~\ref{tab:statistics_clustered} reports the two-level hierarchical site-clustered bootstrap \cite{efron1994introduction} of the Statistical Analysis Protocol (Section~\ref{sec:stats_protocol}; $B = 10{,}000$ site resamples with window resampling within each selected site), comparing ODA-GAIN (A4) against each comparator per scenario. Each row reports a site-standardised window-pooled residual-difference index (``Mean Diff normR''), with the sign convention comparator $-$ A4 (\textbf{positive = ODA-GAIN better}), a percentile 95\% confidence interval and a percentile bootstrap $p$-value obtained from the corresponding hierarchical bootstrap runs ($B = 10{,}000$ each; exact construction in Section~\ref{sec:stats_protocol}), the Holm--Bonferroni-adjusted significance threshold at family-wise error rate $\alpha = 0.05$, and Cohen's $d$. The index is \emph{not} the per-variable macro-NRMSE of Tables~\ref{tab:primary_benchmark}--\ref{tab:loso} and must not be compared with it numerically; only its sign and its significance are interpretable (full definition in Section~\ref{sec:stats_protocol}).
+
+\input{tables/tabA2_statistics.tex}
+
+Summary of the inference: ODA-GAIN is significantly better than GRU-D, GRUI-GAN, and CWGAIN-GP on S2--S4 (each Holm-significant at FWER $= 0.05$; the GRU-D checkpoint caveat of Section~\ref{sec:runs} applies to the S2--S4 rows). BRITS is significantly better than ODA-GAIN on S1, S2, and S4; on S3 the corrected percentile bootstrap no longer separates the two after Holm correction ($p = 0.0764$), although the paired sign test of Table~\ref{tab:paired_contrasts} still rejects equality ($p = 0.0352$). On S1, the GRUI-GAN contrast is not separable after Holm correction ($p = 0.0712$), whereas the small paired advantage over CWGAIN-GP (mean $+0.0605$ normR) is Holm-significant under the corrected percentile procedure (Figure~\ref{fig:figure3} panel A); its magnitude is small and we do not attach practical significance to it. Differences versus SAITS and CSDI are large and nominally significant, but both baselines are marked inconclusive per the convergence disclosures in Section~\ref{sec:runs}, so these rows should not be over-interpreted.
+
+\subsection{RQ3: Which ODA-GAIN Components Actually Matter?}
+The principal finding of the ablation is negative: conditioning on elapsed outage duration ($\hat{\mathbf{r}}_t$) and co-missingness depth ($\hat{c}_t$) provides \textbf{no statistically detectable or practically meaningful improvement} over the unconditioned causal recurrent GAIN. Direct contrast between Arm A4 (full feature set) and Arm A1 (unconditioned baseline) yields:
+\begin{itemize}
+    \item Scenario S1: mean difference $-0.00021$, median $-0.0005$, sd $0.00539$, A4 better in 9/15 cells ($p = 0.6072$).
+    \item Scenario S2: mean difference $+0.00081$, median $-0.0006$, sd $0.01508$, A4 better in 8/15 cells ($p = 1.0000$).
+    \item Scenario S3: mean difference $-0.00045$, median $-0.0001$, sd $0.01447$, A4 better in 8/15 cells ($p = 1.0000$).
+    \item Scenario S4: mean difference $+0.00079$, median $+0.0024$, sd $0.01801$, A4 better in 5/15 cells ($p = 0.3018$).
+\end{itemize}
+Across all 60 paired cells at 50 epochs, the pooled difference is $A4 - A1 = +0.00024$ NRMSE (sd 0.0137), with A4 winning in exactly 30 of 60 cells---indistinguishable from a coin flip (fifth-decimal floating-point note: table entries are displayed rounded to four decimal places, whereas per-run and pooled paired contrasts are evaluated directly from unrounded double-precision run artifacts; discrepancies at the fourth or fifth decimal place between printed table deltas and exact contrasts reflect rounding before versus after averaging). At 15 epochs, the pooled difference is $+0.00420$ (sd 0.0155), with A4 winning in only 25 of 60 cells. Table~\ref{tab:ablation} locates the two features that \emph{do} matter: the transition from a static MLP to the causal recurrent GRU backbone ($\Delta = -0.2787$ NRMSE on S1) and diurnal/seasonal harmonic temporal context ($\Delta \approx -0.06$ NRMSE) account for virtually all ablation gains over canonical GAIN. Figure~\ref{fig:figure2} traces this trajectory, and Figure~\ref{fig:figure6} isolates the per-feature effect sizes: the paired deltas for $\hat{\mathbf{r}}_t$ and $\hat{c}_t$ straddle zero at both training budgets.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/FIGURE_2.pdf}
+\caption{Ablation trajectory: error evolution from canonical GAIN (A0) to full ODA-GAIN (A4) at the 50-epoch budget.}
+\label{fig:figure2}
+\end{figure*}
+
+\input{tables/tab05_ablation.tex}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/FIGURE_6.pdf}
+\caption{Per-feature ablation effect sizes (paired $\Delta$ NRMSE vs.\ Arm A1) for $\hat{\mathbf{r}}_t$ (A2--A1), $\hat{c}_t$ (A3--A1), and both (A4--A1) across scenarios.}
+\label{fig:figure6}
+\end{figure*}
+
+The per-variable decomposition (Table~\ref{tab:per_variable}) adds structure to this finding: wind speed is consistently the hardest variable under structured outages (0.92--0.95 macro-NRMSE on S2--S4), reflecting its weak diurnal determinism relative to radiation or temperature.
+
+\input{tables/tab07_per_variable.tex}
+
+\subsection{Per-Site Breakdown}
+Table~\ref{tab:per_site} reports site-level macro-NRMSE for ODA-GAIN (A4) across all seven AmeriFlux towers together with the number of held-out test windows per tower. That count varies by more than an order of magnitude across the network ($n=4$ at \texttt{US-ARM} and $n=5$ at \texttt{US-ICs}, versus 40--122 at the other five towers), so per-site values are not backed by equivalent evidence: we read the two smallest towers as qualitative robustness checks only and do not rank them against the better-sampled sites. Across the five towers with $n \ge 40$, errors under structured outages vary substantially (S2 macro-NRMSE 0.51--0.92), with \texttt{US-GLE} (subalpine forest, $n=102$) the hardest and the three Tier-1 towers within 0.42--0.87; the present design does not isolate whether this spread reflects climate regime, canopy structure, or site-level data characteristics.
+
+\input{tables/tab08_per_site.tex}
+
+\subsection{RQ4: Does Training on One Outage Structure Generalize to Another?}
+Table~\ref{tab:cross_scenario} reports the cross-scenario transfer matrix for ODA-GAIN (A4), and Figure~\ref{fig:figure4} visualizes the same matrix. Transfer performance is directionally asymmetric, and the matched-scenario diagonal is the minimum-error regime in only one of the four training rows. That exception is S1: every one of the 45 off-diagonal cells for S1-trained models is worse than its matched diagonal (mean cell-paired $\Delta = +0.2467$ macro-NRMSE; per-transfer means $+0.2441$, $+0.2267$, $+0.2692$ for S1$\to$S2, S1$\to$S3, S1$\to$S4), and the largest single-cell penalty in the whole matrix is S1$\to$S2 on \texttt{CA-LP1} seed 4 ($+0.4707$). The reverse direction is easier: for models trained on the structured scenarios S2--S4, evaluation under S1 attains the lowest error in all 15/15 cells of each row (mean $\Delta$ $-0.1618$, $-0.1372$, $-0.1829$), so transfer from structured outages to random missingness beats matched training rather than degrading it. Across all 180 off-diagonal cells the mean cell-paired $\Delta$ is $+0.0216$ (median $-0.0008$, range $-0.3523$ to $+0.4707$), and 90/180 cells beat their matched diagonal. These statistics are computed from the frozen \texttt{results/cross\_scenario/} artifacts by the packaged rebuild script, and replace an earlier, non-reproducible set of degradation summaries that appeared in draft versions of this manuscript.
+
+We therefore do not conclude that the models learn scenario-agnostic representations. The supported reading is narrower: training on harder structured outages (S2--S4) transfers to the easier random-missingness regime at or below matched-training error, whereas S1-trained models degrade substantially on every structured regime---consistent with S1's narrow, isolated-dropout missingness distribution. Among the structured source regimes, S4 (multi-sensor outages) shows the most favorable average transfer ($\Delta = -0.0886$; 38/45 cells better than matched), but this ordering rests on three Tier-1 sites and should not be generalized further.
+
+\input{tables/tab09_cross_scenario.tex}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/FIGURE_4.pdf}
+\caption{Cross-scenario transfer matrix (train scenario $\times$ evaluation scenario, macro-NRMSE) for ODA-GAIN (A4); the diagonal corresponds to matched training and evaluation regimes.}
+\label{fig:figure4}
+\end{figure*}
+
+\subsection{RQ5: Does the Model Transfer Across Sites?}\label{sec:rq5}
+It does not. Table~\ref{tab:loso} reports the 7-fold Leave-One-Site-Out evaluation and Figure~\ref{fig:figure5} visualizes the per-site outcome: zero-shot transfer was unsuccessful at every held-out site, with all seven exhibiting negative raw unclamped $R^2$ (seed-averaged per-site values ranging from $-0.2660$ on \texttt{US-GLE} to $-14{,}728.15$ on \texttt{US-ARM}), i.e., worse than predicting the site mean. The scale of the failures is consistent with site-level differences in climate baselines, soil thermal regimes, and variance structure---though the present design does not isolate the physical cause of this domain shift. \textit{Training-stability disclosure:} the LOSO runs additionally exhibited adversarial training instability --- in the archived run histories the critic loss diverged (reaching magnitudes of order $10^2$--$10^3$ negative) and validation NRMSE was still rising when early stopping fired around epochs 12--13. The reported negative $R^2$ values therefore confound genuine domain shift with incomplete recovery from critic divergence in the zero-shot regime, and should be read as evidence that uncalibrated zero-shot transfer failed under this training protocol --- not as a clean lower bound on cross-site generalizability. Models deployed at an uncalibrated site exhibit systematic bias shifts that dwarf residual variance, motivating site-specific calibration or transfer learning for operational deployment.
+
+\input{tables/tab10_loso.tex}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/FIGURE_5.pdf}
+\caption{Leave-One-Site-Out evaluation: severe cross-site degradation under zero-shot transfer (raw unclamped $R^2$ per held-out site).}
+\label{fig:figure5}
+\end{figure*}

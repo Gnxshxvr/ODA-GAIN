@@ -1,0 +1,16 @@
+\begin{table*}[!t]
+\centering
+\caption{Experimental missingness scenario parameterization and effective characteristics.}
+\label{tab:scenarios}
+\footnotesize
+\begin{tabularx}{\textwidth}{lllcp{4.5cm}X}
+\toprule
+Scenario & Mechanism & Nominal Pattern & Effective Missing & Gap Duration Distribution & Affected Variables \\
+\midrule
+\textbf{S1} & Random (MCAR) & Rate cycles $[0.05, 0.10, 0.20]$ & 11.6\% ($0.116$) & 0.5\,h (isolated singletons) & Independently drawn across 7 vars \\
+\textbf{S2} & Contiguous Outage & Deterministic rotation across 7 vars & Variable & Cycle $[6, 12, 24, 72, 168]$\,h & Single var per window ($\text{var} = \text{win} \pmod 7$) \\
+\textbf{S3} & Rotating Dropouts & Systematic sensor cycling & Variable & Cycle $[24, 48, 72, 168]$\,h & Single sensor per rotation block \\
+\textbf{S4} & Multi-Sensor Failure & Compound system/power failure & High concurrent & Cycle $[6, 12, 24, 48, 72]$\,h & 2 to 3 variables co-missing \\
+\bottomrule
+\end{tabularx}
+\end{table*}

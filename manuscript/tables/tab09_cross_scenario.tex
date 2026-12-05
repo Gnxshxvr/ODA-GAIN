@@ -1,0 +1,16 @@
+\begin{table*}[!t]
+\centering
+\caption{Cross-scenario macro-NRMSE transfer matrix for ODA-GAIN (A4) across Tier-1 sites ($n=15$ cells per matrix entry: 3 sites $\times$ 5 seeds). Diagonal cells are matched training/evaluation regimes. Bold marks the minimum-error regime in each row. $\Delta$ is the cell-paired degradation statistic defined in Section~\ref{sec:results}: $\Delta = \text{macro-NRMSE}(\text{train} \to \text{test}) - \text{macro-NRMSE}(\text{train} \to \text{train})$ computed for the same (site, seed), averaged over the 45 off-diagonal cells of each training row; negative $\Delta$ means transfer to that test regime beats matched training on average.}
+\label{tab:cross_scenario}
+\scriptsize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} lcccccc}
+\toprule
+Training Scenario & Test S1 (MCAR) & Test S2 (Block) & Test S3 (Dropout) & Test S4 (Co-Missing) & Mean $\Delta$ & Cells better \\
+\midrule
+\textbf{Train S1} & \textbf{0.4397} $\pm$ 0.0205 & 0.6838 $\pm$ 0.1653 & 0.6664 $\pm$ 0.1318 & 0.7088 $\pm$ 0.0997 & $+0.2467$ & 0/45 \\
+\textbf{Train S2} & \textbf{0.4922} $\pm$ 0.0368 & 0.6540 $\pm$ 0.1588 & 0.6442 $\pm$ 0.1248 & 0.6896 $\pm$ 0.0871 & $-0.0453$ & 27/45 \\
+\textbf{Train S3} & \textbf{0.5006} $\pm$ 0.0513 & 0.6513 $\pm$ 0.1593 & 0.6378 $\pm$ 0.1231 & 0.6827 $\pm$ 0.0903 & $-0.0263$ & 25/45 \\
+\textbf{Train S4} & \textbf{0.4955} $\pm$ 0.0578 & 0.6441 $\pm$ 0.1582 & 0.6301 $\pm$ 0.1281 & 0.6785 $\pm$ 0.0929 & $-0.0886$ & 38/45 \\
+\bottomrule
+\end{tabular*}
+\end{table*}

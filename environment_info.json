@@ -1,0 +1,14 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "os_name": "nt",
+  "system": "Windows",
+  "release": "11",
+  "python_version": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+  "python_executable": "C:\\Program Files\\Python313\\python.exe",
+  "torch_version": "2.14.0+cu126",
+  "cuda_available": true,
+  "cuda_version": "12.6",
+  "device_count": 1,
+  "device_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "date": "2026-09-15"
+}

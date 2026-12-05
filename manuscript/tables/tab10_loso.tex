@@ -1,0 +1,22 @@
+\begin{table*}[!t]
+\centering
+\caption{Leave-One-Site-Out (LOSO) zero-shot cross-site evaluation for ODA-GAIN (A4) under Scenario S4 ($n=5$ seeds).}
+\label{tab:loso}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} llccccc}
+\toprule
+Held-Out Site & Biome \& Climate Regime & NRMSE & RMSE & MAE & Raw $R^2$ (Unclamped) & Bias \\
+\midrule
+\texttt{CA-LP1} & Lodgepole Pine Stand & 0.6592 $\pm$ 0.0331 & 26.5805 & 21.0912 & -5.0782 & +5.7126 \\
+\texttt{US-ARM} & Cropland & 0.8023 $\pm$ 0.0708 & 30.9657 & 26.9254 & -14,728.1475 & +4.0474 \\
+\texttt{US-GLE} & Subalpine Forest & 0.8223 $\pm$ 0.0340 & 34.0363 & 26.7475 & -0.2660 & +3.4469 \\
+\texttt{US-ICs} & Wet Sedge Tundra & 1.2329 $\pm$ 0.2659 & 18.1149 & 15.9536 & -1,334.5398 & +4.3710 \\
+\texttt{US-Me6} & Young Pine Burn & 0.7433 $\pm$ 0.0396 & 36.5029 & 27.6522 & -2.6584 & -3.1431 \\
+\texttt{US-NR1} & Subalpine Forest & 0.7877 $\pm$ 0.0738 & 38.1061 & 29.3666 & -6.0271 & -0.2787 \\
+\texttt{US-UMB} & Deciduous Broadleaf & 0.5591 $\pm$ 0.0147 & 29.2627 & 21.8088 & -12.4839 & +0.3216 \\
+\bottomrule
+\end{tabular*}
+\vspace{1mm}
+\raggedright
+\footnotesize{\textit{Unit caution:} the RMSE and MAE columns are macro averages of per-variable errors in mixed physical units (see Section~\ref{sec:metrics_note}); only NRMSE is dimensionless, being normalised per variable by its training-split standard deviation. Raw $R^2$ values are unclamped and the extreme entries reflect zero-shot transfer failures with near-zero prediction variance rather than physically meaningful error magnitudes. Beyond the NRMSE column, summary statistics in this table are averaged over the 5 seeds per site.}
+\end{table*}

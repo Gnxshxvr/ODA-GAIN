@@ -1,0 +1,5 @@
+Training Scenario,Test S1 (macro-NRMSE mean),Test S2 (macro-NRMSE mean),Test S3 (macro-NRMSE mean),Test S4 (macro-NRMSE mean),Test S1 (sd),Test S2 (sd),Test S3 (sd),Test S4 (sd),Row mean delta vs matched diagonal,Row median delta,Cells beating matched diagonal,Minimum-error evaluation regime,Diagonal is minimum
+S1,0.4397,0.6838,0.6664,0.7088,0.0205,0.1653,0.1318,0.0997,+0.2467,+0.1840,0/45,S1,True
+S2,0.4922,0.6540,0.6442,0.6896,0.0368,0.1588,0.1248,0.0871,-0.0453,-0.0343,27/45,S1,False
+S3,0.5006,0.6513,0.6378,0.6827,0.0513,0.1593,0.1231,0.0903,-0.0263,-0.0159,25/45,S1,False
+S4,0.4955,0.6441,0.6301,0.6785,0.0578,0.1582,0.1281,0.0929,-0.0886,-0.0813,38/45,S1,False
