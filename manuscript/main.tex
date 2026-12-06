@@ -17,11 +17,11 @@
     linkcolor=blue,
     citecolor=blue,
     urlcolor=blue,
-    pdftitle={ODA-GAIN: Outage-Aware Generative Imputation for Robust Eddy Covariance Time-Series Gap Filling Under Sensor Failures},
+    pdftitle={Benchmarking Forward-Causal vs. Retrospective Eddy Covariance Gap Filling Under Structured Sensor Outages: Evidence Against Outage-Duration Conditioning in Temporal GAINs},
     pdfauthor={Ganeshvar K S, Nithin S, Abishek Arumugam, Dr. Ayesha SK}
 }
 
-\title{ODA-GAIN: Outage-Aware Generative Imputation for Robust Eddy Covariance Time-Series Gap Filling Under Sensor Failures}
+\title{Benchmarking Forward-Causal vs.\ Retrospective Eddy Covariance Gap Filling Under Structured Sensor Outages: Evidence Against Outage-Duration Conditioning in Temporal GAINs}
 
 % Parameterized faculty author metadata
 \newcommand{\FacultyName}{Dr. Ayesha SK}
@@ -40,9 +40,9 @@
 \maketitle
 
 \begin{abstract}
-Continuous eddy covariance (EC) tower measurements underpin terrestrial carbon, water, and energy flux accounting, yet sensor malfunctions and power dropouts routinely create gaps from 30-minute dropouts to multi-day outages. Existing benchmarks often compare retrospective models---which condition on future observations---against strictly forward-causal streaming models. We present a leakage-controlled, hash-verified benchmark (\texttt{MaskVault}) evaluating 16 classical and learned methods segregated by information-access regime across seven AmeriFlux towers, seven environmental variables, and four failure scenarios: random missingness (S1, 11.6\% effective), contiguous single-variable outages (S2, 6--168\,h), rotating dropouts (S3, 24--168\,h), and simultaneous multi-sensor failures (S4, 6--72\,h). We evaluate \textbf{ODA-GAIN}, a forward-causal recurrent WGAN-GP imputer conditioned on elapsed outage duration ($\hat{\mathbf{r}}_t$), co-missingness depth ($\hat{c}_t$), and harmonic temporal context ($\boldsymbol{\tau}_t$).
+Continuous eddy covariance (EC) tower measurements underpin terrestrial carbon, water, and energy flux accounting, yet sensor malfunctions and power dropouts create gaps from 30-minute dropouts to multi-day outages. Existing benchmarks often compare retrospective models---which condition on future observations---against strictly forward-causal streaming models. We present a leakage-controlled, hash-verified benchmark (\texttt{MaskVault}) evaluating 16 classical and learned methods segregated by information-access regime across seven AmeriFlux towers, seven environmental variables, and four failure scenarios: random missingness (S1, 11.6\% realized), contiguous single-variable outages (S2, 6--168\,h), rotating dropouts (S3, 24--168\,h), and simultaneous multi-sensor failures (S4, 6--72\,h). Within this benchmark, we evaluate \textbf{ODA-GAIN}, a forward-causal recurrent WGAN-GP imputer conditioned on elapsed outage duration ($\hat{\mathbf{r}}_t$), co-missingness depth ($\hat{c}_t$), and harmonic temporal context ($\boldsymbol{\tau}_t$).
 
-Under identical splits and masks, retrospective BRITS outperformed forward-causal ODA-GAIN (A4) by 0.07--0.25 macro-NRMSE across S1--S4, reflecting the gap between the evaluated information-access regimes. Among classical baselines, linear interpolation (0.1569) and LOCF (0.2436) lead S1, retrospective MDS (0.5329) leads S4, and zero-parameter diurnal climatology achieves lower mean macro-NRMSE than all forward-causal learned models on S2 (0.5885), S3 (0.5876), and S4 (0.6172). Controlled ablations across 50-epoch and 15-epoch budgets reveal a clear negative finding: $\hat{\mathbf{r}}_t$ and $\hat{c}_t$ yield no detectable improvement over unconditioned recurrent GAIN ($A4 - A1 = +0.00024$ NRMSE, sd 0.0137, 30/60 wins, $p > 0.30$), with gains over canonical GAIN driven by GRU recurrence ($\Delta = -0.2787$ on S1; $-0.0286$ to $-0.0511$ on S2--S4) and harmonic context ($\Delta = -0.0544$ to $-0.0643$). Leave-one-site-out evaluation yields negative raw $R^2$ at all seven sites ($-0.2660$ to $-14{,}728.15$) alongside critic divergence and small-subset target-variance artifacts.
+Under identical splits and masks, retrospective BRITS outperformed forward-causal ODA-GAIN (A4) by 0.07--0.25 macro-NRMSE across S1--S4. Among classical baselines, linear interpolation (0.1569) and LOCF (0.2436) lead S1, retrospective MDS (0.5329) leads S4, and diurnal climatology achieves lower mean macro-NRMSE than all forward-causal learned models on S2 (0.5885), S3 (0.5876), and S4 (0.6172). Controlled ablations across 50-epoch and 15-epoch budgets reveal a negative finding: $\hat{\mathbf{r}}_t$ and $\hat{c}_t$ yield no detectable improvement over unconditioned recurrent GAIN ($A4 - A1 = +0.00024$ NRMSE, sd 0.0137, 95\% CI $[-0.0032, +0.0037]$, 30/60 wins, $p = 1.0000$), with gains over canonical GAIN driven by GRU recurrence ($\Delta = -0.2787$ on S1; $-0.0286$ to $-0.0511$ on S2--S4) and harmonics ($\Delta = -0.0544$ to $-0.0643$). Leave-one-site-out evaluation yields negative raw $R^2$ at all seven sites ($-0.2660$ to $-14{,}728.15$) alongside critic divergence and small-subset target-variance artifacts.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -58,6 +58,9 @@ Eddy covariance, Time-series gap filling, Sensor failures, Generative Adversaria
 \input{sections/07_discussion.tex}
 \input{sections/08_limitations.tex}
 \input{sections/09_conclusion.tex}
+
+\section*{Acknowledgment and Data Availability}
+All eddy covariance data were obtained from the AmeriFlux Network (\url{https://ameriflux.lbl.gov/}) for towers \texttt{CA-LP1}, \texttt{US-Me6}, \texttt{US-UMB}, \texttt{US-ARM}, \texttt{US-GLE}, \texttt{US-ICs}, and \texttt{US-NR1}; we thank the respective site principal investigators and AmeriFlux management for making these records publicly available. Source code, \texttt{MaskVault} evaluation masks, result tables, and verification scripts are archived under an MIT License at \url{https://github.com/Gnxshxvr/ODA-GAIN}. The authors declare no competing financial or non-financial interests; this research received no specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
 \bibliographystyle{IEEEtran}
 \nocite{goodfellow2014gan,efron1994introduction}

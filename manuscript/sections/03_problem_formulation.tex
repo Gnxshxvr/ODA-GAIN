@@ -40,12 +40,12 @@ To formalize the operational boundary, we define the information set available t
 \begin{itemize}
     \item \textbf{Strictly Forward-Causal / Streaming Information Set:}
     \begin{equation}
-    \mathcal{I}_t^{\text{causal}} = \left\{ \mathbf{z}_\tau, \mathbf{m}_\tau, \boldsymbol{\tau}_\tau \right\}_{\tau=1}^t
+    \mathcal{I}_t^{\text{causal}} = \left\{ \mathbf{z}_s, \mathbf{m}_s, \boldsymbol{\tau}_s \right\}_{s=1}^t
     \end{equation}
-    A forward-causal algorithm generates predictions $\hat{\mathbf{x}}_t$ conditioned strictly on $\mathcal{I}_t^{\text{causal}}$. Future observations $\{\mathbf{x}_\tau\}_{\tau > t}$ and future masks $\{\mathbf{m}_\tau\}_{\tau > t}$ are strictly excluded.
+    A forward-causal algorithm generates predictions $\hat{\mathbf{x}}_t$ conditioned strictly on $\mathcal{I}_t^{\text{causal}}$. Future observations $\{\mathbf{x}_s\}_{s > t}$ and future masks $\{\mathbf{m}_s\}_{s > t}$ are strictly excluded.
     \item \textbf{Retrospective / Bidirectional Information Set:}
     \begin{equation}
-    \mathcal{I}_t^{\text{retro}} = \left\{ \mathbf{z}_\tau, \mathbf{m}_\tau, \boldsymbol{\tau}_\tau \right\}_{\tau=1}^T
+    \mathcal{I}_t^{\text{retro}} = \left\{ \mathbf{z}_s, \mathbf{m}_s, \boldsymbol{\tau}_s \right\}_{s=1}^T
     \end{equation}
     A retrospective algorithm has access to the complete sequence window, including observations occurring after time $t$.
 \end{itemize}
