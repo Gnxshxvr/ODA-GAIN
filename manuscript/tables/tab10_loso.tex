@@ -18,5 +18,5 @@ Held-Out Site & Biome \& Climate Regime & NRMSE & RMSE & MAE & Raw $R^2$ (Unclam
 \end{tabular*}
 \vspace{1mm}
 \raggedright
-\footnotesize{\textit{Unit caution:} the RMSE and MAE columns are macro averages of per-variable errors in mixed physical units (see Section~\ref{sec:metrics_note}); only NRMSE is dimensionless, being normalised per variable by its training-split standard deviation. Raw $R^2$ values are unclamped and the extreme entries reflect zero-shot transfer failures with near-zero prediction variance rather than physically meaningful error magnitudes. Beyond the NRMSE column, summary statistics in this table are averaged over the 5 seeds per site.}
+\footnotesize{\textit{Unit caution:} the RMSE and MAE columns are macro averages of per-variable errors in mixed physical units (see Section~\ref{sec:metrics_note}); only NRMSE is dimensionless, being normalised per variable by its training-split standard deviation. Raw $R^2$ values are unclamped and the extreme negative entries (\texttt{US-ARM}, \texttt{US-ICs}) reflect tiny target variance in small ($n=4$--$5$ windows) masked subsets rather than physically meaningful error magnitudes. Beyond the NRMSE column, summary statistics in this table are averaged over the 5 seeds per site.}
 \end{table*}

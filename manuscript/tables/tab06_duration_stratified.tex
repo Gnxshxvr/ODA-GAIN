@@ -1,6 +1,6 @@
 \begin{table*}[!t]
 \centering
-\caption{Duration-stratified macro-NRMSE for Arms A1 and A4 at 50 epochs ($n=15$ cells per entry: 3 Tier-1 sites $\times$ 5 seeds). Each entry is the mean over the 15 cells of the per-run macro-average NRMSE restricted to missing blocks at least as long as the column threshold; per-variable RMSE is normalised by that variable's training-split standard deviation before averaging (Eq.~\eqref{eq:nrmse}). Generated from \texttt{results/experiments/*.json} by \texttt{experiments/build\_table6\_duration\_latex.py}.}
+\caption{Duration-stratified macro-NRMSE for Arms A1 and A4 at 50 epochs ($n=15$ cells per entry: 3 Tier-1 sites $\times$ 5 seeds). Masked cells are stratified by backward elapsed run-length $\hat{r}_{t,j} \cdot 168\,\text{h}$ rather than total block length (so early steps within a 24\,h S3 block fall below 6\,h or 12\,h, causing S3 $\ge 6$\,h, $\ge 12$\,h, and $\ge 24$\,h to differ and S4 $\ge 6$\,h to exclude initial 0.5--5.5\,h steps). Generated from \texttt{results/experiments/*.json} by \texttt{experiments/build\_table6\_duration\_latex.py}.}
 \label{tab:duration_stratified}
 \footnotesize
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} lcccccc}
